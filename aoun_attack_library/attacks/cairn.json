@@ -1,0 +1,22 @@
+{
+  "attack_id": "AOF-002",
+  "name": "Cairn - Velocity Burst AOF",
+  "mitre_attack": [
+    "T1110",
+    "T1589",
+    "T1496"
+  ],
+  "cve": [],
+  "severity": "HIGH",
+  "confidence": 0.92,
+  "indicators": [
+    "velocity_48k_per_13min",
+    "burst_50_plus_per_60s",
+    "no_jitter"
+  ],
+  "weakness": "Extreme velocity. Cannot hide speed. Burst pattern is fingerprint.",
+  "counter_action": "rate_limit_and_quarantine",
+  "counter_rule": "IF velocity_gt_50_per_60s THEN rate-limit + quarantine + drop trust -30",
+  "use_attack_against_itself": "Use its own speed against it: its burst triggers SafetyBrake instantly, before it finishes recon.",
+  "version": "1.0.0"
+}

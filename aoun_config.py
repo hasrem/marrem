@@ -1,0 +1,8 @@
+VERSION = "2.0"
+MODEL = "AOUN Core Model v2.0 - Termux Pilot"
+ENVIRONMENT = "Controlled Testing - Termux Pilot"
+DEPLOYMENT = "Local / On-Prem Pilot"
+ENCRYPTION = "AES-256-GCM + X25519/HKDF (file crypto)"
+COMPLIANCE_LABEL = "Self-assessed, Not Certified"
+WAF_LABEL = "Pattern-based WAF, benchmark in progress"
+FOOTNOTE = "Metrics measured in controlled benchmark, not absolute guarantee"

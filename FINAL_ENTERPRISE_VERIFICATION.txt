@@ -1,0 +1,22 @@
+EVENTS: 9
+CALCULATED HASH: 7ad36df5d3bcc58e5d3d48e0af7fdcba2ded39f48730215a99d3def95263aa79
+ANCHORED EVENTS: 9
+ANCHORED HASH: 7ad36df5d3bcc58e5d3d48e0af7fdcba2ded39f48730215a99d3def95263aa79
+RESULT: PASS - Production chain matches anchor
+........................
+----------------------------------------------------------------------
+Ran 24 tests in 3.430s
+
+OK
+--- ENTERPRISE MODULES ---
+{
+  "has_oqs": false,
+  "pq_alg": null,
+  "mode": "HYBRID-L1-FALLBACK",
+  "note": "Install liboqs-python for L3 - pip install liboqs-python"
+}
+{
+  "version": "merkle-v2-enterprise",
+  "count": 9,
+  "root": "a11f2a23623fb9b8c7f75b04d2871a0eee2fada30ffdd74e9745b6e2dbfbcdb6"
+}

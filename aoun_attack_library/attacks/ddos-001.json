@@ -1,0 +1,19 @@
+{
+  "attack_id": "DDOS-001",
+  "name": "Simple Flood DDoS",
+  "mitre_attack": [],
+  "cve": [],
+  "severity": "HIGH",
+  "confidence": 0.85,
+  "indicators": [
+    "mass_requests_same_ip",
+    "high_rate_requests"
+  ],
+  "weakness": "Attacker must send many requests fast. Rate limit kills it.",
+  "counter_action": "rate_limit_and_block",
+  "counter_rule": "IF mass_requests_same_ip THEN rate_limit_and_block",
+  "use_attack_against_itself": "Learned from live attack: Attacker must send many requests fast. Rate limit kills it.",
+  "version": "1.0.0",
+  "learned_at": 1797898680.041195,
+  "learned_by": "AOUN AutoLearner"
+}

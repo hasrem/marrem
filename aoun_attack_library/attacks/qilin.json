@@ -1,0 +1,31 @@
+{
+  "attack_id": "RANS-001",
+  "name": "Qilin Ransomware",
+  "mitre_attack": [
+    "T1486",
+    "T1490",
+    "T1027"
+  ],
+  "cve": [],
+  "severity": "CRITICAL",
+  "confidence": 0.98,
+  "indicators": [
+    "mass_encryption",
+    "file_extension_change",
+    "shadow_copy_deletion",
+    "honeypot_touch"
+  ],
+  "weakness": "Must touch many files fast to encrypt. Must touch honeypot files if they look real. Greedy = detectable.",
+  "counter_action": "isolate_and_quarantine",
+  "counter_rule": "IF honeypot_touch THEN isolate host + quarantine actor + drop trust to 0 + snapshot evidence",
+  "use_attack_against_itself": "Use its own target list against it: create honeypot files with its favorite extensions. It encrypts the trap, we catch it.",
+  "honeypot_extensions": [
+    ".docx",
+    ".xlsx",
+    ".pdf",
+    ".db",
+    ".sql",
+    ".bak"
+  ],
+  "version": "1.0.0"
+}

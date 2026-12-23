@@ -1,0 +1,18 @@
+{
+  "attack_id": "SQLI-001",
+  "name": "SQL Injection",
+  "mitre_attack": [],
+  "cve": [],
+  "severity": "HIGH",
+  "confidence": 0.85,
+  "indicators": [
+    "sql_injection_union_select"
+  ],
+  "weakness": "Attacker must inject quotes.",
+  "counter_action": "block_and_warn",
+  "counter_rule": "IF sql_injection_union_select THEN block_and_warn",
+  "use_attack_against_itself": "Learned from live attack: Attacker must inject quotes.",
+  "version": "1.0.0",
+  "learned_at": 1797899225.3108315,
+  "learned_by": "AOUN AutoLearner"
+}

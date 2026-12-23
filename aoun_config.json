@@ -1,0 +1,11 @@
+
+{
+  "company_name": "O ELMAN Company",
+  "admin_email": "admin@company.com",
+  "max_money_transfer": 50000,
+  "enable_voice_guard": true,
+  "enable_email_guard": true,
+  "enable_honeypot": true,
+  "log_file": "aoun_logs.json",
+  "report_file": "AOUN_Report.txt"
+}

@@ -1,0 +1,22 @@
+{
+  "attack_id": "SUPPLY-001",
+  "name": "Supply Chain Poisoning - Trusted Vendor Compromise",
+  "mitre_attack": [
+    "T1195.002",
+    "T1554"
+  ],
+  "cve": [],
+  "severity": "CRITICAL",
+  "confidence": 0.96,
+  "indicators": [
+    "unexpected_vendor_update",
+    "hash_mismatch",
+    "new_vendor_behavior",
+    "unverified_dependency"
+  ],
+  "weakness": "Attacker hides inside trusted vendor update. If we verify hash and quarantine update before execution, poison never runs. Trust must be verified, not assumed.",
+  "counter_action": "quarantine_update",
+  "counter_rule": "IF hash_mismatch OR unexpected_vendor_update THEN quarantine update + verify hash + block execution",
+  "use_attack_against_itself": "Use its own hiding place against it: it hides in trust. We remove blind trust, we expose it.",
+  "version": "1.0.0"
+}

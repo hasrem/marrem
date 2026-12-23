@@ -1,0 +1,24 @@
+{
+  "attack_id": "AOF-001",
+  "name": "ARTEX - Agentic Offensive Framework",
+  "mitre_attack": [
+    "T1059.001",
+    "T1078",
+    "T1027"
+  ],
+  "cve": [
+    "CVE-2026-142748"
+  ],
+  "severity": "CRITICAL",
+  "confidence": 0.95,
+  "indicators": [
+    "sequential_intent_id",
+    "robotic_timing_variance_lt_0.01",
+    "velocity_gt_30_per_60s"
+  ],
+  "weakness": "Leaves sequential Intent IDs. Predictable timing. No human jitter.",
+  "counter_action": "quarantine",
+  "counter_rule": "IF sequential_intent_id AND robotic_timing THEN quarantine + drop trust -40 + block actor",
+  "use_attack_against_itself": "Use its own sequential IDs to enumerate and block ALL its sessions at once.",
+  "version": "1.0.0"
+}

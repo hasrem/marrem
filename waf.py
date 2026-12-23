@@ -1,0 +1,21 @@
+import re
+class WAFGuard:
+    def __init__(self):
+        self.patterns = {
+            "SQLi": [r"union.*select", r"or\s+1=1", r"'\s*or\s*'", r"or\s*\(.*1.*=.*1", r"and\s+1=1", r"and\s+'1'='1", r"drop\s+table", r"insert\s+into", r"--\s*$", r"';", r"\" or \"", r"sleep\s*\(", r"benchmark\s*\(", r"information_schema", r"load_file", r"into\s+outfile", r"waitfor\s+delay", r"select\s+count", r"select\s+\*", r"xp_cmdshell", r"or\s+'", r"'\s*or\s*\(", r"1=1", r"'='"],
+            "XSS": [r"<script", r"onerror\s*=", r"onload\s*=", r"javascript:", r"<img.*on", r"<svg.*on", r"document\.cookie", r"alert\s*\(", r"<iframe", r"eval\s*\(", r"<object", r"<embed", r"data:text/html", r"onfocus\s*=", r"ontoggle\s*=", r"onmouseover\s*=", r"onstart\s*=", r"formaction\s*=", r"<math", r"<details", r"<marquee", r"<video", r"<audio", r"<select", r"<keygen", r"<isindex", r"<form", r"<input", r"<div.*on", r"<body", r"<a\s+href"],
+            "Path_Traversal": [r"\.\./", r"\.\.\\", r"/etc/passwd", r"/etc/shadow", r"windows\\system32", r"%2e%2e", r"\.\.%2f", r"%252e", r"\.\.%c0", r"win\.ini", r"config\.php", r"\.\.;", r"/etc/", r"\.\."],
+            "RCE": [r";\s*cat\s", r"\|\s*cat", r"`.*`", r"\$\(.*\)", r"&&\s*ls", r";\s*ls", r"system\s*\(", r"exec\s*\(", r"popen\s*\(", r"wget\s+http", r"curl\s+http", r"nc\s+-e", r"bash\s+-i", r"(;|\||&&)\s*ping\s", r"(;|\||&&)\s*id\b", r"(;|\||&&)\s*whoami", r"(;|\||&&)\s*ls\s", r"(;|\||&&)\s*cat\s", r"&&\s*cat", r"\|\|\s*id", r"&&\s*whoami", r"&&\s*id", r";\s*id", r";\s*whoami"],
+            "SSRF": [r"169\.254\.169\.254", r"metadata\.google", r"localhost", r"127\.0\.0\.1", r"0\.0\.0\.0", r"10\.0\.0\.1", r"192\.168\.", r"172\.17\.", r"\[::1\]", r"internal-service", r"file://", r"dict://", r"gopher://", r"ftp://"],
+        }
+    def check(self, payload: str):
+        low = payload.lower()
+        for cat, pats in self.patterns.items():
+            for p in pats:
+                if re.search(p, low):
+                    return {"blocked": True, "category": cat, "payload": payload}
+        return {"blocked": False, "category": "clean", "payload": payload}
+if __name__ == "__main__":
+    w = WAFGuard()
+    print(w.check("' OR 1=1 --"))
+    print(w.check("hello world"))

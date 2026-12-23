@@ -1,0 +1,14 @@
+
+AOUN CYBER SHIELD - One Page
+AI-Powered Defense for Egyptian Companies
+THE PROBLEM: Phishing, Voice Deepfake, Ransomware, Money Fraud
+One fake voice call = 100,000 EGP lost.
+THE SOLUTION: AOUN 10-layer AI defense
+1. ZeroTrust 2. BehavioralEDR 3. VoiceDeepfake 4. MFA 5. EmailAuth 6. Honeypot
+PROVEN RESULTS: Total 9 - Blocked 9 - Block Rate 100%
+EVERY ATTACK IS LOGGED - Report ready for management
+WHO: Banks, Fintech, Companies with payroll
+WHY AOUN: Built for Egypt, Enterprise Ready, Fast
+NEXT STEP: Ask for LIVE DEMO - AOUN blocks 100%
+Built by O ELMAN - 2026 - Mansoura, Egypt
+

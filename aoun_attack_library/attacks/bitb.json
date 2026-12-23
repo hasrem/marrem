@@ -1,0 +1,23 @@
+{
+  "attack_id": "BITB-001",
+  "name": "Browser in the Browser - Fake Login Window",
+  "mitre_attack": [
+    "T1566.002",
+    "T1056.001"
+  ],
+  "cve": [],
+  "severity": "HIGH",
+  "confidence": 0.96,
+  "indicators": [
+    "fake_browser_window",
+    "iframe_login",
+    "suspicious_url_mismatch",
+    "non_draggable_window",
+    "fake_url_bar"
+  ],
+  "weakness": "Fake window cannot be dragged outside page, URL bar is just an image not real browser. Real URL != displayed URL.",
+  "counter_action": "block_and_warn",
+  "counter_rule": "IF fake_browser_window THEN block login form + show real URL + warn user",
+  "use_attack_against_itself": "Use its own fake UI against it: fake window cannot behave like real browser. Test drag and real URL, expose it.",
+  "version": "1.0.0"
+}

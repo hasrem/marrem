@@ -1,0 +1,22 @@
+{
+  "attack_id": "VOICE-001",
+  "name": "Deepfake Voice Clone",
+  "mitre_attack": [
+    "T1566.002"
+  ],
+  "cve": [],
+  "severity": "CRITICAL",
+  "confidence": 0.97,
+  "indicators": [
+    "perfect_voice_match",
+    "no_breathing_pauses",
+    "no_background_noise",
+    "too_perfect_pronunciation",
+    "urgent_money_request_voice"
+  ],
+  "weakness": "Fake voice is TOO perfect. Real voice has breathing and noise.",
+  "counter_action": "challenge_and_verify",
+  "counter_rule": "IF perfect_voice_match AND no_breathing THEN challenge with secret word",
+  "use_attack_against_itself": "Use its perfection against it: perfection = anomaly.",
+  "version": "1.0.0"
+}

@@ -1,0 +1,10 @@
+from aoun_config import MODEL, ENVIRONMENT, DEPLOYMENT, ENCRYPTION, FOOTNOTE
+print("=== AOUN Provenance v2.0 ===")
+print(MODEL)
+print("Environment: " + ENVIRONMENT)
+print("Deployment: " + DEPLOYMENT)
+print("Encryption: " + ENCRYPTION)
+print("WAF: 19/19 attacks blocked, 5/5 clean passed (self_pentest_v2)")
+print("Performance: not benchmarked yet")
+print("ROI: estimate only, see economic_calculator")
+print(FOOTNOTE)

@@ -1,0 +1,23 @@
+{
+  "attack_id": "PHISH-001",
+  "name": "AI Phishing - Perfect Language Social Engineering",
+  "mitre_attack": [
+    "T1566.001",
+    "T1566.002"
+  ],
+  "cve": [],
+  "severity": "HIGH",
+  "confidence": 0.95,
+  "indicators": [
+    "perfect_language",
+    "urgent_action_required",
+    "suspicious_link",
+    "impersonation",
+    "pressure_to_act_now"
+  ],
+  "weakness": "AI writes too perfectly and too urgently. Real human email has mistakes, humor, delay. Perfection + urgency = AI phishing.",
+  "counter_action": "block_and_warn",
+  "counter_rule": "IF perfect_language AND urgent_action_required AND suspicious_link THEN block + warn user",
+  "use_attack_against_itself": "Use its own perfection against it: AI tries to be perfect to fool you. We detect perfection as signal.",
+  "version": "1.0.0"
+}

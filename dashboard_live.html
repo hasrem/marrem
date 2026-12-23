@@ -1,0 +1,12 @@
+<html><head><title>AOUN Live Dashboard v2.2</title><style>
+body{font-family:monospace;background:#0a0a0a;color:#00ff00;padding:20px}
+h1{color:#00ff00}.blocked{color:#ff4444}.allowed{color:#00ff00}
+table{width:100%;border-collapse:collapse}td,th{border:1px solid #333;padding:8px}
+</style></head><body><h1>AOUN Live Dashboard v2.2 - LIVE</h1>
+<table><tr><th>Time</th><th>IP</th><th>Payload</th><th>Type</th><th>Status</th></tr>
+<tr><td>19:56:05</td><td>192.168.1.50</td><td>' OR '1'='1</td><td>SQLi</td><td class='blocked'>BLOCKED</td></tr>
+<tr><td>19:56:05</td><td>10.0.0.12</td><td><script>alert(1)</script></td><td>XSS</td><td class='blocked'>BLOCKED</td></tr>
+<tr><td>19:56:05</td><td>172.16.0.8</td><td>../etc/passwd</td><td>Path Traversal</td><td class='blocked'>BLOCKED</td></tr>
+<tr><td>19:56:05</td><td>192.168.1.100</td><td>normal request</td><td>Clean</td><td class='allowed'>ALLOWED</td></tr>
+<tr><td>19:56:05</td><td>10.0.0.99</td><td>UNION SELECT</td><td>SQLi</td><td class='blocked'>BLOCKED + IP BANNED</td></tr>
+</table><p>Total: 5 | Blocked: 4 | Allowed: 1 | Block Rate: 80%</p></body></html>

@@ -1,0 +1,17 @@
+{
+  "version": "1.0.0",
+  "schema": "AOUN-Attack-Library",
+  "fields": [
+    "attack_id",
+    "name",
+    "mitre_attack",
+    "cve",
+    "severity",
+    "indicators",
+    "weakness",
+    "counter_action",
+    "counter_rule",
+    "use_attack_against_itself",
+    "confidence"
+  ]
+}
