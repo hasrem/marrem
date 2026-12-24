@@ -10,7 +10,7 @@ ATTACK_LIBRARY = {
     "SQLInjection": [
         "union select", "union all select", "drop table",
         "insert into", "delete from", "update set",
-        "select * from", "'--", "/*", "xp_cmdshell",
+        "select * from", "'--", "xp_cmdshell",
         "information_schema", "sleep(", "benchmark("
     ],
     "XSS": [
@@ -87,3 +87,89 @@ if __name__ == "__main__":
         status = "BLOCKED" if result["blocked"] else "ALLOWED"
         print(f"{status} | {result['category']} | {t}")
     print("Attack Library Complete: 10 categories")
+
+# --- Regex layer (added 2026-12-24): covers tautology SQLi, RCE, SSRF ---
+import re as _re
+_REGEX_PATTERNS = [
+    ("SQL Injection", r"'\s*(or|and)\s+'?\w+'?\s*=\s*'?\w+"),
+    ("SQL Injection", r"\b(or|and)\s+\d+\s*=\s*\d+"),
+    ("SQL Injection", r"\binto\s+(outfile|dumpfile)\b"),
+    ("SQL Injection", r"\b(waitfor\s+delay|benchmark\s*\(|sleep\s*\()"),
+    ("XSS", r"<\s*(object|embed|form|iframe)\b"),
+    ("Path Traversal", r"%c0%(af|9c)|%c1%9c|\.\.%c0"),
+    ("RCE", r"(;|\|\||&&|\|)\s*(cat|ls|id|whoami|uname|pwd|nc|bash|sh|wget|curl)\b"),
+    ("RCE", r"\$\([^)]*\)|`[^`]*\b(cat|ls|id|whoami|uname|pwd|nc|bash|sh|wget|curl|ping)\b[^`]*`"),
+    ("RCE", r"\b(wget|curl)\s+https?://"),
+    ("SSRF", r"://(127\.\d+\.\d+\.\d+|10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+|169\.254\.\d+\.\d+|0\.0\.0\.0)(?=/|:|\s|$)|\b(127\.\d+\.\d+\.\d+|10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+|169\.254\.\d+\.\d+|0\.0\.0\.0)(:\d+|/)"),
+    ("SSRF", r"(localhost|\[::1\]|metadata\.google)"),
+]
+_detect_keywords = detect_attack
+def detect_attack(query):
+    result = _detect_keywords(query)
+    if result["blocked"]:
+        return result
+    q = normalize(query)
+    raw = query.lower()
+    global _COMPILED
+    try:
+        compiled=_COMPILED
+    except NameError:
+        compiled=_COMPILED=[(c,_re.compile(p)) for c,p in _REGEX_PATTERNS]
+    if len(q)>2000 and not any(c in q for c in "'<;%/:.{$(=_\\0123456789`") and not any(w in q for w in ('into','waitfor','benchmark','sleep','wget','curl','localhost','metadata','internal','latest','constructor','windows','extractvalue','updatexml','formaction','bash')):
+        compiled=[]
+    for category, pattern in compiled:
+        if pattern.search(q) or pattern.search(raw):
+            return {"blocked": True, "category": category, "keyword": pattern.pattern}
+    return result
+_REGEX_PATTERNS += [
+    ("SQL Injection", r"\b(or|and)\s*\(?\s*'\w+'\s*=\s*'\w+"),
+    ("SQL Injection", r"\b(or|and)\s*\(\s*select\b"),
+    ("XSS", r"<\s*(isindex|keygen)\b|formaction\s*="),
+    ("RCE", r"\b(system|exec|popen|passthru|shell_exec)\s*\("),
+    ("RCE", r"(;|\|\||&&|\|)\s*(ping|nmap|netstat|env|printenv)\b"),
+    ("RCE", r"\bbash\s+-i\b|/dev/tcp/"),
+    ("SSRF", r"\b(ftp|gopher|dict|file)://"),
+    ("SSRF", r"internal[-_.]"),
+]
+_REGEX_PATTERNS += [
+    ("SQL Injection", r";\s*(select|insert|update|delete|drop)\b"),
+]
+_REGEX_PATTERNS += [
+    ("XSS", r"data\s*:\s*text/html|data\s*:\s*image/svg"),
+]
+_REGEX_PATTERNS += [
+    ("SSRF", r"https?://\d{8,10}(/|:|$)"),
+    ("SSRF", r"https?://0x[0-9a-f]+(/|:|$)"),
+    ("SSRF", r"https?://0\d+\.\d+\.\d+\.\d+"),
+    ("SSRF", r"://127\.\d{1,3}(?=/|:|\s|$)|\b127\.\d{1,3}:\d+"),
+    ("SSRF", r"latest/meta-data"),
+]
+_REGEX_PATTERNS += [
+    ("SQLI", r"\b(extractvalue|updatexml)\s*\("),
+    ("SQLI", r"""\b(or|and)\s+["']\d+["']\s*=\s*["']\d+["']?"""),
+]
+_REGEX_PATTERNS += [
+    ("SSTI", r"\{\{\s*\d+\s*[*+\-/]\s*\d+"),
+    ("SSTI", r"\$\{\s*\d+\s*[*+\-/]\s*\d+"),
+    ("SSTI", r"<%[=]?\s*\d+\s*[*+\-/]\s*\d+"),
+    ("LOG4SHELL", r"\$\{[^}]*jndi\s*:"),
+    ("LOG4SHELL", r"\$\{\s*\$\{"),
+    ("LDAP", r"\)\s*\(\s*[|&]\s*\("),
+]
+_REGEX_PATTERNS += [
+    ("PROTO_POLLUTION", r"__proto__"),
+    ("PROTO_POLLUTION", r"constructor\W{0,4}prototype"),
+    ("CRLF", r"%0[da](%0[da])?(%20|\s)?[a-z][a-z-]{1,30}\s*:"),
+    ("UPLOAD", r"\.(php|phtml|jsp|jspx|asp|aspx|exe|sh)(\.|%00|$)"),
+    ("TRAVERSAL", r"[a-z]:\\(windows|system32)"),
+    ("TRAVERSAL", r"windows\\win\.ini"),
+]
+_REGEX_PATTERNS += [
+    ("ENCODING", r"%u[0-9a-f]{4}"),
+    ("SQLI", r"un(/\*.*?\*/)+ion"),
+    ("SQLI", r"sel(/\*.*?\*/)+ect"),
+    ("SQLI", r"\b(fr|wh|an)(/\*.*?\*/)+(om|ere|d)\b"),
+]
+_REGEX_PATTERNS += [
+    ("SQLI", r"\w(/\*\*/)+\w"),
+]
