@@ -5,6 +5,6 @@ Features: 10 Defense Layers - ZeroTrust, BehavioralEDR, VoiceDeepfake, MFA, Emai
 How to Run: python3 dashboard_v2.py
 How to Generate Report: python3 aoun_report.py
 Config: Edit aoun_config.json
-Logs: All attacks logged to aoun_logs.json - Block Rate 100% in demo
+Logs: Detected attacks logged to aoun_logs.json - demo scenarios blocked in local tests
 Built by O ELMAN - 2026
 
