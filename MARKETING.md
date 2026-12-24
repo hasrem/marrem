@@ -17,7 +17,7 @@
 - Merkle Proof - اثبت حدث واحد من غير ما تكشف الباقي
 - حماية المفتاح بباسورد - لو الملف اتسرق، ملوش لازمة
 - جاهز للمستقبل - Hybrid ML-KEM-1024 ضد الكمبيوتر الكمّي
-- Tests: 37/37 passing
+- Tests: 37/37 passing; attack library: 100/100 attacks blocked, 43/43 benign passed
 
 لمين؟
 - المحامين ومكاتب المحاماة
