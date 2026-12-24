@@ -4,7 +4,7 @@
 def calc(employees=50, avg_breach_cost=250000, prob_without=0.35, waf_block_rate=0.90):
     # تكلفة الاختراق المتوقعة من غير حماية
     expected_loss_without = avg_breach_cost * prob_without
-    # مع WAF 100% صد
+    # Expected loss with WAF (assumed block rate, not measured)
     expected_loss_with = avg_breach_cost * prob_without * (1 - waf_block_rate)
     saved = expected_loss_without - expected_loss_with
     # تكلفة AOUN
