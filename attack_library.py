@@ -7,7 +7,7 @@ ATTACK_LIBRARY = {
         "or 1=1", "' or '1'='1", "admin' --", "' or 1=1 --",
         "<script>alert(1)</script>", "alert(1)", "hacked by", "defaced",         
     ],
-    "SQLInjection": [
+    "SQL Injection": [
         "union select", "union all select", "drop table",
         "insert into", "delete from", "update set",
         "select * from", "'--", "xp_cmdshell",
@@ -184,24 +184,24 @@ _REGEX_PATTERNS += [
 ]
 _REGEX_PATTERNS.insert(0,("XXE",r"<!doctype[^>]*\[|<!entity\s+\w+\s+system"))
 _REGEX_PATTERNS += [
- ("SQLInjection",r"\bunion\s*\(\s*select\b"),
- ("SQLInjection",r"\bhaving\s+\d+\s*=\s*\d+"),
+ ("SQL Injection",r"\bunion\s*\(\s*select\b"),
+ ("SQL Injection",r"\bhaving\s+\d+\s*=\s*\d+"),
  ("SSTI",r"#\{[^}]*[*+\-/][^}]*\}"),
  ("SSTI",r"\{\{[^}]*\*[^}]*\}\}"),
  ("XPathInjection",r"\bcount\s*\(\s*/\*?\s*\)\s*="),
 ]
 _REGEX_PATTERNS += [
- ("SQLInjection",r"\bu[\s\u200b]*n[\s\u200b]*i[\s\u200b]*o[\s\u200b]*n\b.{0,20}\bs[\s\u200b]*e[\s\u200b]*l[\s\u200b]*e[\s\u200b]*c[\s\u200b]*t\b"),
- ("SQLInjection",r"/\*!\d*\s*(union|select|insert|update|delete|drop)\b"),
+ ("SQL Injection",r"\bu[\s\u200b]*n[\s\u200b]*i[\s\u200b]*o[\s\u200b]*n\b.{0,20}\bs[\s\u200b]*e[\s\u200b]*l[\s\u200b]*e[\s\u200b]*c[\s\u200b]*t\b"),
+ ("SQL Injection",r"/\*!\d*\s*(union|select|insert|update|delete|drop)\b"),
  ("SSRF",r"https?://0x7f(?:\.[0-9a-fx]+){1,3}\b"),
 ]
 _REGEX_PATTERNS += [
- ("SQLInjection",r"\bu[\s\u200b]*n[\s\u200b]*i[\s\u200b]*o[\s\u200b]*n\b.{0,20}\bs[\s\u200b]*e[\s\u200b]*l[\s\u200b]*e[\s\u200b]*c[\s\u200b]*t\b"),
- ("SQLInjection",r"/\*!\d*\s*(union|select|insert|update|delete|drop)\b"),
+ ("SQL Injection",r"\bu[\s\u200b]*n[\s\u200b]*i[\s\u200b]*o[\s\u200b]*n\b.{0,20}\bs[\s\u200b]*e[\s\u200b]*l[\s\u200b]*e[\s\u200b]*c[\s\u200b]*t\b"),
+ ("SQL Injection",r"/\*!\d*\s*(union|select|insert|update|delete|drop)\b"),
  ("SSRF",r"https?://0x7f(?:\.[0-9a-fx]+){1,3}\b"),
 ]
 _REGEX_PATTERNS += [
- ("SQLInjection",r"\bu[\s\u200b]*n[\s\u200b]*i[\s\u200b]*o[\s\u200b]*n\b.{0,20}\bs[\s\u200b]*e[\s\u200b]*l[\s\u200b]*e[\s\u200b]*c[\s\u200b]*t\b"),
- ("SQLInjection",r"/\*!\d*\s*(union|select|insert|update|delete|drop)\b"),
+ ("SQL Injection",r"\bu[\s\u200b]*n[\s\u200b]*i[\s\u200b]*o[\s\u200b]*n\b.{0,20}\bs[\s\u200b]*e[\s\u200b]*l[\s\u200b]*e[\s\u200b]*c[\s\u200b]*t\b"),
+ ("SQL Injection",r"/\*!\d*\s*(union|select|insert|update|delete|drop)\b"),
  ("SSRF",r"https?://0x7f(?:\.[0-9a-fx]+){1,3}\b"),
 ]
