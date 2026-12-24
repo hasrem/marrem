@@ -195,13 +195,3 @@ _REGEX_PATTERNS += [
  ("SQL Injection",r"/\*!\d*\s*(union|select|insert|update|delete|drop)\b"),
  ("SSRF",r"https?://0x7f(?:\.[0-9a-fx]+){1,3}\b"),
 ]
-_REGEX_PATTERNS += [
- ("SQL Injection",r"\bu[\s\u200b]*n[\s\u200b]*i[\s\u200b]*o[\s\u200b]*n\b.{0,20}\bs[\s\u200b]*e[\s\u200b]*l[\s\u200b]*e[\s\u200b]*c[\s\u200b]*t\b"),
- ("SQL Injection",r"/\*!\d*\s*(union|select|insert|update|delete|drop)\b"),
- ("SSRF",r"https?://0x7f(?:\.[0-9a-fx]+){1,3}\b"),
-]
-_REGEX_PATTERNS += [
- ("SQL Injection",r"\bu[\s\u200b]*n[\s\u200b]*i[\s\u200b]*o[\s\u200b]*n\b.{0,20}\bs[\s\u200b]*e[\s\u200b]*l[\s\u200b]*e[\s\u200b]*c[\s\u200b]*t\b"),
- ("SQL Injection",r"/\*!\d*\s*(union|select|insert|update|delete|drop)\b"),
- ("SSRF",r"https?://0x7f(?:\.[0-9a-fx]+){1,3}\b"),
-]
