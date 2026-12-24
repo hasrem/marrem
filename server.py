@@ -1,6 +1,7 @@
 import html, hmac
 from flask import Flask, request
 from aoun_waf_v3 import check_request
+from attack_library import detect_attack
 from rate_limiter import check_ip
 from ddos_protection import check_global
 
@@ -20,10 +21,14 @@ def protection():
             return "تم الحظر - BLOCKED - RateLimit - Too many requests", 429
     payload = request.query_string.decode(errors="ignore")
     payload += " " + request.get_data(as_text=True)
+    inspected = request.path + " " + payload
     payload += " " + " ".join(v for k, v in request.headers.items() if k != "X-API-Key")
-    waf = check_request(request.remote_addr or "unknown", request.path, payload)
+    waf = check_request(request.remote_addr or "unknown", request.path, inspected)
     if waf.startswith("BLOCKED"):
         return "Blocked", 403
+    atk = detect_attack(inspected)
+    if atk["blocked"]:
+        return "Blocked - " + str(atk["category"]), 403
 
 @app.route("/")
 def home():
