@@ -25,5 +25,11 @@ class TestAOUN(unittest.TestCase):
         codes = [c.get('/', environ_base={'REMOTE_ADDR': '1.2.3.4'}).status_code for _ in range(15)]
         self.assertIn(429, codes)
 
+    def test_stats(self):
+        self.assertEqual(self.c.get('/stats').status_code, 401)
+        r = self.c.get('/stats', headers=self.h)
+        self.assertEqual(r.status_code, 200)
+        self.assertIn('blocked', r.get_json())
+
 if __name__ == '__main__':
     unittest.main(verbosity=2)

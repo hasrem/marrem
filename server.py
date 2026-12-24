@@ -64,6 +64,21 @@ def generic_error(e):
 def health():
     return {"status": "ok", "service": "AOUN"}
 
+@app.route("/stats")
+def stats():
+    from collections import Counter
+    cats, total, blocked = Counter(), 0, 0
+    try:
+        for line in open("attacks.log"):
+            total += 1
+            if "Status: BLOCKED" in line:
+                blocked += 1
+            if "Category:" in line:
+                cats[line.rsplit("Category:", 1)[1].strip()] += 1
+    except FileNotFoundError:
+        pass
+    return {"total": total, "blocked": blocked, "allowed": total - blocked, "categories": dict(cats)}
+
 if __name__ == "__main__":
     from waitress import serve
     serve(app, host="0.0.0.0", port=5000)
