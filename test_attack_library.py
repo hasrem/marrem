@@ -26,3 +26,15 @@ assert detect_attack('uni\u200bon sel\u200bect password')['blocked']
 assert not detect_attack('caf\u00e9 menu &amp; prices')['blocked']
 assert [detect_attack(e)['blocked'] for e in ['',None,123]]==[False,False,False]
 print('review regression tests passed')
+
+# --- review regression tests ---
+_pad='a '*2000
+assert detect_attack(_pad+"or 'x'='x'")['blocked']
+assert detect_attack(_pad+'http://localhost/admin')['blocked']
+assert not detect_attack(_pad+'hello world this is fine')['blocked']
+assert detect_attack('\uff1cscript\uff1ealert(1)')['blocked']
+assert detect_attack('&lt;svg onload=alert(1)&gt;')['blocked']
+assert detect_attack('uni\u200bon sel\u200bect password')['blocked']
+assert not detect_attack('caf\u00e9 menu &amp; prices')['blocked']
+assert [detect_attack(e)['blocked'] for e in ['',None,123]]==[False,False,False]
+print('review regression tests passed')
