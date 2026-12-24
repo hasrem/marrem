@@ -69,7 +69,8 @@ def stats():
     from collections import Counter
     cats, total, blocked = Counter(), 0, 0
     try:
-        for line in open("attacks.log"):
+        with open("attacks.log") as f:
+         for line in f:
             total += 1
             if "Status: BLOCKED" in line:
                 blocked += 1
