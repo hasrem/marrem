@@ -49,12 +49,22 @@ ATTACK_LIBRARY = {
 }
 
 def normalize(text):
+    if text is None: text=''
+    elif not isinstance(text,str): text=str(text)
     import re
     from urllib.parse import unquote_plus
     for _ in range(3):
         d = unquote_plus(text)
         if d == text: break
         text = d
+    import html as _html, unicodedata as _ud
+    for _ in range(3):
+        e=_html.unescape(d)
+        if e==d: break
+        d=e
+    d=_ud.normalize('NFKC',d)
+    d=''.join(c for c in d if c not in '\u200b\u200c\u200d\ufeff')
+    text = d
     text = text.lower().replace('/**/', ' ')
     return re.sub(r'\s+', ' ', text)
 
@@ -109,7 +119,7 @@ def detect_attack(query):
     if result["blocked"]:
         return result
     q = normalize(query)
-    raw = query.lower()
+    raw = '' if query is None else str(query).lower()
     global _COMPILED
     try:
         compiled=_COMPILED
@@ -172,4 +182,27 @@ _REGEX_PATTERNS += [
 ]
 _REGEX_PATTERNS += [
     ("SQLI", r"\w(/\*\*/)+\w"),
+]
+_REGEX_PATTERNS.insert(0,("XXE",r"<!doctype[^>]*\[|<!entity\s+\w+\s+system"))
+_REGEX_PATTERNS += [
+ ("SQLInjection",r"\bunion\s*\(\s*select\b"),
+ ("SQLInjection",r"\bhaving\s+\d+\s*=\s*\d+"),
+ ("SSTI",r"#\{[^}]*[*+\-/][^}]*\}"),
+ ("SSTI",r"\{\{[^}]*\*[^}]*\}\}"),
+ ("XPathInjection",r"\bcount\s*\(\s*/\*?\s*\)\s*="),
+]
+_REGEX_PATTERNS += [
+ ("SQLInjection",r"\bu[\s\u200b]*n[\s\u200b]*i[\s\u200b]*o[\s\u200b]*n\b.{0,20}\bs[\s\u200b]*e[\s\u200b]*l[\s\u200b]*e[\s\u200b]*c[\s\u200b]*t\b"),
+ ("SQLInjection",r"/\*!\d*\s*(union|select|insert|update|delete|drop)\b"),
+ ("SSRF",r"https?://0x7f(?:\.[0-9a-fx]+){1,3}\b"),
+]
+_REGEX_PATTERNS += [
+ ("SQLInjection",r"\bu[\s\u200b]*n[\s\u200b]*i[\s\u200b]*o[\s\u200b]*n\b.{0,20}\bs[\s\u200b]*e[\s\u200b]*l[\s\u200b]*e[\s\u200b]*c[\s\u200b]*t\b"),
+ ("SQLInjection",r"/\*!\d*\s*(union|select|insert|update|delete|drop)\b"),
+ ("SSRF",r"https?://0x7f(?:\.[0-9a-fx]+){1,3}\b"),
+]
+_REGEX_PATTERNS += [
+ ("SQLInjection",r"\bu[\s\u200b]*n[\s\u200b]*i[\s\u200b]*o[\s\u200b]*n\b.{0,20}\bs[\s\u200b]*e[\s\u200b]*l[\s\u200b]*e[\s\u200b]*c[\s\u200b]*t\b"),
+ ("SQLInjection",r"/\*!\d*\s*(union|select|insert|update|delete|drop)\b"),
+ ("SSRF",r"https?://0x7f(?:\.[0-9a-fx]+){1,3}\b"),
 ]
