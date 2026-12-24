@@ -20,5 +20,10 @@ class TestAOUN(unittest.TestCase):
     def test_xss_blocked(self):
         self.assertEqual(self.c.get('/health?q=<script>alert(1)</script>', headers=self.h).status_code, 403)
 
+    def test_rate_limit(self):
+        c = app.test_client()
+        codes = [c.get('/', environ_base={'REMOTE_ADDR': '1.2.3.4'}).status_code for _ in range(15)]
+        self.assertIn(429, codes)
+
 if __name__ == '__main__':
     unittest.main(verbosity=2)
