@@ -60,6 +60,10 @@ def add_headers(r):
 def generic_error(e):
     return "Error", e.code
 
+@app.route("/health")
+def health():
+    return {"status": "ok", "service": "AOUN"}
+
 if __name__ == "__main__":
     from waitress import serve
     serve(app, host="0.0.0.0", port=5000)
