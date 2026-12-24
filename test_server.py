@@ -31,5 +31,11 @@ class TestAOUN(unittest.TestCase):
         self.assertEqual(r.status_code, 200)
         self.assertIn('blocked', r.get_json())
 
+    def test_classification(self):
+        from attack_library import detect_attack
+        self.assertEqual(detect_attack("' OR 1=1--")['category'], 'SQL Injection')
+        self.assertTrue(detect_attack('hacked by me')['blocked'])
+        self.assertFalse(detect_attack('hello world')['blocked'])
+
 if __name__ == '__main__':
     unittest.main(verbosity=2)

@@ -5,7 +5,7 @@
 ATTACK_LIBRARY = {
     "ScriptKiddie": [
         "or 1=1", "' or '1'='1", "admin' --", "' or 1=1 --",
-        "<script>alert(1)</script>", "alert(1)",         
+        "<script>alert(1)</script>", "alert(1)", "hacked by", "defaced",         
     ],
     "SQLInjection": [
         "union select", "union all select", "drop table",
@@ -116,7 +116,7 @@ _REGEX_PATTERNS = [
 _detect_keywords = detect_attack
 def detect_attack(query):
     result = _detect_keywords(query)
-    if result["blocked"]:
+    if result["blocked"] and result["category"] != "ScriptKiddie":
         return result
     q = normalize(query)
     raw = '' if query is None else str(query).lower()
