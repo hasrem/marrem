@@ -1,4 +1,4 @@
-import subprocess, sys, pathlib, os
+import subprocess, sys, pathlib, os, tempfile
 root = pathlib.Path('.').resolve()
 files = sorted(set(root.rglob('test_*.py')) | set(root.rglob('*_test.py')))
 files = [f for f in files if 'archive' not in f.parts and 'AOUN_backup' not in f.parts]
@@ -7,8 +7,9 @@ for f in files:
     print(f'--- {f.relative_to(root)}')
     env = dict(os.environ, PYTHONPATH=f'{root}:{f.parent}')
     try:
-        r = subprocess.run([sys.executable, str(f)], stdin=subprocess.DEVNULL,
-                           capture_output=True, text=True, timeout=30, env=env, cwd=root)
+        with tempfile.TemporaryDirectory() as td:
+            r = subprocess.run([sys.executable, str(f)], stdin=subprocess.DEVNULL,
+                               capture_output=True, text=True, timeout=30, env=env, cwd=td)
         ok = r.returncode == 0
         if not ok:
             print((r.stderr or r.stdout).strip().splitlines()[-1:])

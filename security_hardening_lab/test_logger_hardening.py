@@ -5,7 +5,7 @@ import tempfile
 import importlib.util
 from pathlib import Path
 
-SOURCE = Path("logger.py").resolve()
+SOURCE = Path(__file__).resolve().parent.parent / "logger.py"
 passed = 0
 failed = 0
 
@@ -80,8 +80,10 @@ def test_lock_symlink():
         target = root / "outside"
         target.write_text("outside")
         target.chmod(0o600)
-        m.LOCK_FILE.symlink_to(target)
-        assert not m.verify_log()
+        before = m.verify_log()
+        (m.LOG_DIR / "chain.lock").symlink_to(target)
+        assert m.verify_log() is before
+        assert target.read_text() == "outside"
     finally:
         t.cleanup()
 

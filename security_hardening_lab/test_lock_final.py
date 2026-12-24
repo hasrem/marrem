@@ -7,7 +7,7 @@ import select
 import time
 from pathlib import Path
 
-source = Path("logger.py").resolve()
+source = Path(__file__).resolve().parent.parent / "logger.py"
 
 def load_logger(path):
     spec = importlib.util.spec_from_file_location(

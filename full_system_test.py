@@ -1,3 +1,7 @@
+import os as _os, sys as _sys
+from pathlib import Path as _P
+_os.chdir(_P(__file__).resolve().parent)
+_sys.path.insert(0, str(_P(__file__).resolve().parent))
 print("=== AOUN Full System Test v2.8 ===")
 def is_attack(p):
     pats = ["' or ", "or 1=1", "--", "<script", "onerror", "union select"]

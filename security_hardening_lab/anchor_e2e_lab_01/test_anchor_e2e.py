@@ -1,3 +1,13 @@
+import os as _os, shutil as _sh, subprocess as _sp, sys as _sys, tempfile as _tf
+from pathlib import Path as _P
+if not _os.environ.get("AOUN_ISOLATED"):
+    _src = _P(__file__).resolve().parent
+    with _tf.TemporaryDirectory() as _td:
+        for _f in _src.glob("*.py"):
+            _sh.copy2(_f, _P(_td) / _f.name)
+        _r = _sp.run([_sys.executable, str(_P(_td) / _P(__file__).name)],
+                     cwd=_td, env={**_os.environ, "AOUN_ISOLATED": "1"})
+        raise SystemExit(_r.returncode)
 import json
 import os
 import stat

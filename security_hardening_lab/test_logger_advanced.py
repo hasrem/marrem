@@ -5,7 +5,7 @@ import tempfile
 import importlib.util
 from pathlib import Path
 
-SOURCE = Path("logger.py").resolve()
+SOURCE = Path(__file__).resolve().parent.parent / "logger.py"
 passed = 0
 failed = 0
 skipped = 0
@@ -61,15 +61,16 @@ def test_two_events():
     finally:
         t.cleanup()
 
-# 2. FIFO must be rejected as a lock file.
+# 2. A FIFO planted where a lock file would be must not block or be opened.
+#    Locking is flock on the project directory, there is no lock file.
 def test_lock_fifo():
     t, root, m = fresh()
     try:
         m.LOG_DIR.mkdir(mode=0o700)
-        os.mkfifo(m.LOCK_FILE)
-
-        assert m.verify_log() is False, (
-            "FIFO lock was not rejected"
+        before = m.verify_log()
+        os.mkfifo(m.LOG_DIR / "chain.lock")
+        assert m.verify_log() is before, (
+            "planted FIFO affected verification"
         )
     finally:
         t.cleanup()

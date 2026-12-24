@@ -178,7 +178,19 @@ def _write_all(fd, data):
         view = view[written:]
 
 
+
+_PINNED_IDENTITY = None
+def _pin_check():
+    global _PINNED_IDENTITY
+    st = os.lstat(ANCHOR_FILE)
+    ident = (st.st_dev, st.st_ino)
+    if _PINNED_IDENTITY is None:
+        _PINNED_IDENTITY = ident
+    elif ident != _PINNED_IDENTITY:
+        raise ValueError("anchor identity changed")
+
 def read_anchor(dir_fd=None):
+    _pin_check()
     owned_fd = dir_fd is None
 
     if owned_fd:
@@ -403,6 +415,8 @@ def advance_anchor():
             }
 
             atomic_write_anchor(new_anchor, old_raw, anchor_dir_fd)
+            _st = os.lstat(ANCHOR_FILE)
+            globals().__setitem__('_PINNED_IDENTITY', (_st.st_dev, _st.st_ino))
 
             print("ANCHOR STATUS: ADVANCED")
             print("PREVIOUS EVENTS:", old_count)
