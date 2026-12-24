@@ -76,6 +76,8 @@ def stats():
                 blocked += 1
             if "Category:" in line:
                 cats[line.rsplit("Category:", 1)[1].strip()] += 1
+            else:
+                cats["Unknown" if "Status: BLOCKED" in line else "None"] += 1
     except FileNotFoundError:
         pass
     return {"total": total, "blocked": blocked, "allowed": total - blocked, "categories": dict(cats)}
