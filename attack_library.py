@@ -68,7 +68,7 @@ def normalize(text):
     text = text.lower().replace('/**/', ' ')
     return re.sub(r'\s+', ' ', text)
 
-def detect_attack(query):
+def _detect_keywords(query):
     q = normalize(query)
     for category, keywords in sorted(ATTACK_LIBRARY.items(), key=lambda kv: kv[0] == "ScriptKiddie"):
         for keyword in keywords:
@@ -113,7 +113,6 @@ _REGEX_PATTERNS = [
     ("SSRF", r"://(127\.\d+\.\d+\.\d+|10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+|169\.254\.\d+\.\d+|0\.0\.0\.0)(?=/|:|\s|$)|\b(127\.\d+\.\d+\.\d+|10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+|169\.254\.\d+\.\d+|0\.0\.0\.0)(:\d+|/)"),
     ("SSRF", r"(localhost|\[::1\]|metadata\.google)"),
 ]
-_detect_keywords = detect_attack
 def detect_attack(query):
     result = _detect_keywords(query)
     if result["blocked"] and result["category"] != "ScriptKiddie":
