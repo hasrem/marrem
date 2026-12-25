@@ -103,6 +103,11 @@ class WAFGuard:
         self.patterns["Smuggling"] = [
             r"(?i)content_length\s*:",
         ]
+
+        self.patterns["GraphQL"] += [
+            r"(?:[A-Za-z_]+\{){6,}",
+            r"\{\s*admin\w*\s*\{",
+        ]
         self.compiled = {cat: [re.compile(p) for p in pats] for cat, pats in self.patterns.items()}
 
     def _normalize(self, payload):
