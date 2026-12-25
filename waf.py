@@ -39,6 +39,8 @@ class WAFGuard:
         return (spaced + chr(1) + joined).lower()
 
     def check(self, payload: str):
+        if len(payload) > 32768:
+            return {"blocked": True, "category": "Oversized", "pattern": "len>32768"}
         low = self._normalize(payload)
         for cat, pats in self.compiled.items():
             for p in pats:
