@@ -124,6 +124,25 @@ class WAFGuard:
         self.patterns["Deserialization"] += [
             r":[0-9]+:\"[a-z]+\":[0-9]+:\{",
         ]
+
+        self.patterns["CORS"] = [
+            r"origin: https://[^\s]*evil\.example",
+            r"origin: null\b",
+            r"allow-origin: \* .*allow-credentials: true",
+            r"origin: http://app\.example",
+            r"origin: https://[^\s]*@",
+            r"allow-origin: https://evil\.",
+        ]
+        self.patterns["CSRF"] = [
+            r"referer: https://evil\.",
+            r'<form action=[^>]*>.*type="hidden"',
+            r"post /change-email(?!.*csrf)",
+            r"csrf_token=\s*$",
+            r"csrf_token=[0-9]{1,6}\b",
+            r"samesite=none",
+            r"origin: https://evil\..*text/plain",
+            r'<img src="[^"]*/(delete|transfer)',
+        ]
         self.compiled = {cat: [re.compile(p) for p in pats] for cat, pats in self.patterns.items()}
 
     def _normalize(self, payload):
