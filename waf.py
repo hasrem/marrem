@@ -143,6 +143,25 @@ class WAFGuard:
             r"origin: https://evil\..*text/plain",
             r'<img src="[^"]*/(delete|transfer)',
         ]
+
+        self.patterns.setdefault("JWT", [])
+        self.patterns["JWT"] += [
+            r'"alg"\s*:\s*"none"',
+            r"secret=secret",
+            r"expired.*accepted|exp=1000000000",
+            r"no exp claim",
+            r"public key as hmac",
+        ]
+        self.patterns["Session"] = [
+            r"login\?sessionid=",
+            r"session=[0-9]{1,6};",
+            r"set-cookie: session=(?!.*httponly)",
+            r"set-cookie: session=[^;]*; httponly(?!.*secure)",
+            r"[?&]session=",
+            r"timeout=[0-9]{6,}",
+            r"session unchanged",
+            r"domain=\.example",
+        ]
         self.compiled = {cat: [re.compile(p) for p in pats] for cat, pats in self.patterns.items()}
 
     def _normalize(self, payload):
