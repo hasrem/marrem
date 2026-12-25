@@ -30,6 +30,7 @@ class WAFGuard:
         self.patterns["JNDI"] += [r"\$\{[^}]*\$(lower|upper|env|sys):", r"ndi\s*:(ldap|rmi|dns)"]
         self.patterns["LDAP"] += [r"\)\([&|!]", r"\*\(\w+="]
         self.patterns["ProtoPollution"] += [r"constructor\s*\.\s*prototype"]
+        self.patterns["ProtoPollution"] += [r"constructor\s*\[\s*[\"\']?prototype"]
 
 
         self.patterns.setdefault("GraphQL", []).extend([
