@@ -10,6 +10,8 @@ class WAFGuard:
             "SSRF": [r"169\.254\.169\.254", r"metadata\.google", r"localhost", r"127\.0\.0\.1", r"0\.0\.0\.0", r"10\.0\.0\.1", r"192\.168\.", r"172\.17\.", r"\[::1\]", r"internal-service", r"file://", r"dict://", r"gopher://", r"ftp://", r"2130706433", r"0x7f[0-9a-f]{6}", r"0*177\.0\.0\.1", r"\b127\.\d{1,3}\b"],
         }
 
+        self.patterns["CRLF"] = [r"[\r\n]\s*(set-cookie|location|content-type|content-length|host)\s*:", r"[\r\n]\s*(id|whoami|ls|cat|ping|curl|wget|bash|sh)\b"]
+
     def _normalize(self, payload):
         text = payload
         for _ in range(5):
@@ -20,7 +22,7 @@ class WAFGuard:
         text = text.replace(chr(0), '')
         spaced = re.sub(r"/\*.*?\*/", " ", text, flags=re.S)
         joined = re.sub(r"/\*.*?\*/", "", text, flags=re.S)
-        return (spaced + "\n" + joined).lower()
+        return (spaced + chr(1) + joined).lower()
 
     def check(self, payload: str):
         low = self._normalize(payload)
