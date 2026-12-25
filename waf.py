@@ -75,6 +75,24 @@ class WAFGuard:
         self.patterns["JWT"] += [
             r"eyjhbgcioijob25l",
         ]
+
+        self.patterns["OAuth"] = [
+            r"redirect_uri=https?://evil\.",
+            r"redirect_uri=//",
+            r"redirect_uri=[^&\s]*@",
+            r"redirect_uri=[^&\s]*#",
+            r"response_type=code(?!.*state=)",
+            r"response_type=token\b",
+            r"scope=[^&\s]*(admin|delete)",
+        ]
+        self.patterns["SAML"] = [
+            r"<signature>.*<object>.*<assertion",
+            r"<nameid>[^<]*<!--",
+            r"<assertion>(?!.*<signature)",
+            r'notonorafter="20[5-9][0-9]-',
+            r"<audience>https?://evil\.",
+            r'destination="https?://evil\.',
+        ]
         self.compiled = {cat: [re.compile(p) for p in pats] for cat, pats in self.patterns.items()}
 
     def _normalize(self, payload):
