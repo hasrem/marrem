@@ -1,3 +1,5 @@
 - WAF: new normalization (repeated URL decoding + SQL comment handling)
 - evasion 27/27 blocked, benign 31/31, zero false positives
 - test runner now covers 15 test files
+- WAF round 2: null byte stripped, SSRF alternate IP forms blocked
+- evasion2 20/20 blocked, benign 31/31, test runner covers 16 files

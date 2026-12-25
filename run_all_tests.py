@@ -5,7 +5,7 @@ files = sorted(
     + glob.glob("strategic_consequence/tests/test_*.py")
     + ["test_attack_library.py", "test_brake_permissions.py",
        "test_brake_processes.py", "test_brake_temp_cleanup.py",
-       "test_suite_100.py", "test_benign.py", "test_evasion.py"]
+       "test_suite_100.py", "test_benign.py", "test_evasion.py", "test_evasion2.py"]
 )
 env = dict(os.environ, PYTHONPATH=".")
 passed, failed = [], []
