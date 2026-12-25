@@ -76,6 +76,9 @@ class WAFGuard:
         if len(payload) > 32768:
             self._log("Oversized", payload)
             return {"blocked": True, "category": "Oversized", "pattern": "len>32768"}
+        if chr(0) in payload or re.search(r"%00|%c0|%c1", payload, re.I):
+            self._log("Encoding", payload)
+            return {"blocked": True, "category": "Encoding", "payload": payload}
         low = self._normalize(payload)
         for cat, pats in self.compiled.items():
             for p in pats:
