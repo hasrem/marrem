@@ -30,6 +30,26 @@ class WAFGuard:
         self.patterns["LDAP"] += [r"\)\([&|!]", r"\*\(\w+="]
         self.patterns["ProtoPollution"] += [r"constructor\s*\.\s*prototype"]
 
+
+        self.patterns.setdefault("GraphQL", []).extend([
+            r"__schema\b", r"__type\b",
+            r"\}\s*,\s*\{\s*\"query\"",
+        ])
+        self.patterns.setdefault("XPath", []).extend([
+            r"\]\s*\|\s*//", r"//\w+/\*",
+        ])
+        self.patterns.setdefault("CSV_Injection", []).extend([
+            r"^\s*[=+\-@][^\n]*(\||\bcmd\b|\bsum\s*\()",
+        ])
+        self.patterns.setdefault("Deserialization", []).extend([
+            r"ro0ab[a-z0-9+/=]{10,}",
+        ])
+        self.patterns.setdefault("JWT", []).extend([
+            r"eyjhbgcioijub25l",
+        ])
+        self.patterns.setdefault("HPP", []).extend([
+            r"\b(\w+)=[^&\s\x01]*&\1=",
+        ])
         self.compiled = {cat: [re.compile(p) for p in pats] for cat, pats in self.patterns.items()}
 
     def _normalize(self, payload):
