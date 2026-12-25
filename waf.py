@@ -12,6 +12,13 @@ class WAFGuard:
 
         self.patterns["CRLF"] = [r"[\r\n]\s*(set-cookie|location|content-type|content-length|host)\s*:", r"[\r\n]\s*(id|whoami|ls|cat|ping|curl|wget|bash|sh)\b"]
 
+        self.patterns["XXE"] = [r"<!doctype[^>]*\[", r"<!entity\b"]
+        self.patterns["SSTI"] = [r"\{\{.*?\}\}", r"\$\{.*?\}", r"#\{.*?\}", r"<%=.*?%>"]
+        self.patterns["NoSQL"] = [r"[\"\[]\s*\$(gt|gte|lt|lte|ne|where|regex|exists|nin|in)\b", r"\$(gt|ne|where)\s*:"]
+        self.patterns["LDAP"] = [r"\*\)\(", r"\)\(\|", r"\((uid|password|cn|mail|ou|dc)="]
+        self.patterns["JNDI"] = [r"jndi\s*:"]
+        self.patterns["ProtoPollution"] = [r"__proto__", r"constructor[\"']?\s*[:\]]\s*\{?\s*[\"']?prototype"]
+
     def _normalize(self, payload):
         text = payload
         for _ in range(5):
