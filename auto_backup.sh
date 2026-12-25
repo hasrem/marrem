@@ -8,7 +8,7 @@ read -s -p "Repeat password: " BP2; echo
 [ -n "$BP" ] && [ "$BP" = "$BP2" ] || { echo Mismatch; exit 1; }
 export BP
 echo "Creating: $FILE"
-tar --exclude='__pycache__' --exclude='*.enc' --exclude="./$FILE" -czf "$FILE" .
+tar --exclude='__pycache__' --exclude='*.enc' --exclude='./.git' --exclude='waf.log*' --exclude='__pycache__' --exclude="./$FILE" -czf "$FILE" .
 openssl enc -aes-256-cbc -salt -pbkdf2 -pass env:BP -in "$FILE" -out "${FILE}.enc" || { echo "Encrypt FAILED"; rm -f "$FILE"; exit 1; }
 rm "$FILE"
 unset BP BP2
