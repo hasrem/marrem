@@ -21,6 +21,7 @@ class WAFGuard:
         self.patterns["XXE"] = [r"<!doctype[^>]*\[", r"<!entity\b"]
         self.patterns["SSTI"] = [r"\{\{[^}]*(\d\s*[-+*/%]|__|\.|\(|\[|config|self|request)[^}]*\}\}", r"\$\{[^}]*(\d\s*[-+*/%]|__|\.|\(|jndi)[^}]*\}", r"#\{[^}]*(\d\s*[-+*/%]|__|\.)[^}]*\}", r"<%=.*?%>"]
         self.patterns["NoSQL"] = [r"[\"\[]\s*\$(gt|gte|lt|lte|ne|where|regex|exists|nin|in)\b", r"\$(gt|ne|where)\s*:"]
+        self.patterns["NoSQL"] += [r"\x27\s*\|\|\s*\x27\w*\x27\s*==", r"\x27\s*&&\s*\x27\w*\x27\s*==", r"\w\x27\s*//\s*$"]
         self.patterns["LDAP"] = [r"\*\)\(", r"\)\(\|", r"\(\w+=\*\)\("]
         self.patterns["JNDI"] = [r"jndi\s*:"]
         self.patterns["ProtoPollution"] = [r"__proto__", r"constructor[\"']?\s*[:\]]\s*\{?\s*[\"']?prototype"]
