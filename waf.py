@@ -11,9 +11,9 @@ class WAFGuard:
         self.patterns = {
             "SQLi": [r"union.*select", r"or\s+1=1", r"'\s*or\s*'", r"or\s*\(.*1.*=.*1", r"and\s+1=1", r"and\s+'1'='1", r"drop\s+table", r"insert\s+into", r"--\s*$", r"';", r"\" or \"", r"sleep\s*\(", r"benchmark\s*\(", r"information_schema", r"load_file", r"into\s+outfile", r"waitfor\s+delay", r"select\s+count", r"select\s+\*", r"xp_cmdshell", r"or\s+'", r"'\s*or\s*\(", r"1=1", r"'='"],
             "XSS": [r"<script", r"onerror\s*=", r"onload\s*=", r"javascript:", r"<img.*on", r"<svg.*on", r"document\.cookie", r"alert\s*\(", r"<iframe", r"eval\s*\(", r"<object", r"<embed", r"data:text/html", r"onfocus\s*=", r"ontoggle\s*=", r"onmouseover\s*=", r"onstart\s*=", r"formaction\s*=", r"<math", r"<details", r"<marquee", r"<video", r"<audio", r"<select", r"<keygen", r"<isindex", r"<form", r"<input", r"<div.*on", r"<body", r"<a\s+href"],
-            "Path_Traversal": [r"\.\./", r"\.\.\\", r"/etc/passwd", r"/etc/shadow", r"windows\\system32", r"%2e%2e", r"\.\.%2f", r"%252e", r"\.\.%c0", r"win\.ini", r"config\.php", r"\.\.;", r"/etc/", r"\.\."],
+            "Path_Traversal": [r"(\.\./){2,}", r"(\.\.\\){2,}", r"/etc/passwd", r"/etc/shadow", r"windows\\system32", r"%2e%2e", r"\.\.%2f", r"%252e", r"\.\.%c0", r"win\.ini", r"config\.php", r"\.\.;", r"/etc/"],
             "RCE": [r";\s*cat\s", r"\|\s*cat", r"`.*`", r"\$\(.*\)", r"&&\s*ls", r";\s*ls", r"system\s*\(", r"exec\s*\(", r"popen\s*\(", r"wget\s+http", r"curl\s+http", r"nc\s+-e", r"bash\s+-i", r"(;|\||&&)\s*ping\s", r"(;|\||&&)\s*id\b", r"(;|\||&&)\s*whoami", r"(;|\||&&)\s*ls\s", r"(;|\||&&)\s*cat\s", r"&&\s*cat", r"\|\|\s*id", r"&&\s*whoami", r"&&\s*id", r";\s*id", r";\s*whoami"],
-            "SSRF": [r"169\.254\.169\.254", r"metadata\.google", r"localhost", r"127\.0\.0\.1", r"0\.0\.0\.0", r"10\.0\.0\.1", r"192\.168\.", r"172\.17\.", r"\[::1\]", r"internal-service", r"file://", r"dict://", r"gopher://", r"ftp://", r"2130706433", r"0x7f[0-9a-f]{6}", r"0x7f\.", r"0*177\.0\.0\.1", r"\b127\.\d{1,3}\b"],
+            "SSRF": [r"169\.254\.169\.254", r"metadata\.google", r"(://localhost|localhost:\d+)", r"127\.0\.0\.1", r"0\.0\.0\.0", r"10\.0\.0\.1", r"192\.168\.", r"172\.17\.", r"\[::1\]", r"internal-service", r"file://", r"dict://", r"gopher://", r"ftp://", r"2130706433", r"0x7f[0-9a-f]{6}", r"0x7f\.", r"0*177\.0\.0\.1", r"\b127\.\d{1,3}\b"],
         }
 
         self.patterns["CRLF"] = [r"[\r\n]\s*(set-cookie|location|content-type|content-length|host)\s*:", r"[\r\n]\s*(id|whoami|ls|cat|ping|curl|wget|bash|sh)\b"]
@@ -54,6 +54,7 @@ class WAFGuard:
 
     def _normalize(self, payload):
         text = payload
+        text = text.translate({0xff0f: "/", 0xff3c: chr(92), 0x29f5: "/", 0x2044: "/", 0x2215: "/"})
         for _ in range(5):
             decoded = unquote(text)
             if decoded == text:

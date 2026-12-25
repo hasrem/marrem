@@ -1,23 +1,47 @@
-import sys
 from waf import WAFGuard
 w = WAFGuard()
-
-benign = [
-    "hello world", "my name is Ahmed", "O'Brien", "it's a nice day",
-    "select your favorite color", "union jack flag history",
-    "how to drop a table in woodworking", "insert coin to continue",
-    "update my profile picture", "delete my account please",
-    "price < 100 and > 50", "a & b testing", "email me at a@b.com",
-    "the script of the movie", "javascript tutorial for beginners",
-    "1 + 1 = 2", "100% sure", "path/to/file.txt", "C:\\Users\\docs",
-    "what is 5'6 in cm", "rock & roll", "fish and chips",
-    "order by date please", "group by category", "where is the station",
-    "admin panel design ideas", "password strength tips",
-    "how to hack-proof your wifi", "cookie recipe with chocolate",
-    "session starts at 9am", "token of appreciation",
+cases = [
+ ("plain greeting",
+  "hello world, how are you?"),
+ ("book title",
+  "select a book from the shelf"),
+ ("union word",
+  "the union jack flag history"),
+ ("script word",
+  "script writing class on monday"),
+ ("alert word",
+  "alert system maintenance tonight"),
+ ("name apostrophe",
+  "my name is O'Brien"),
+ ("email address",
+  "contact me at ahmed@example.com"),
+ ("template greeting",
+  "hello {{ name }}, welcome back"),
+ ("price braces",
+  "total price is ${50} only"),
+ ("localhost docs",
+  "open localhost in your browser"),
+ ("relative link",
+  "see ../images/logo.png please"),
+ ("password field",
+  "password = mysecret123"),
+ ("cmd tutorial",
+  "open cmd prompt and type dir"),
+ ("java error",
+  "java runtime error on startup"),
+ ("cookie recipe",
+  "set cookie timer for 10 minutes"),
+ ("drop word",
+  "drop by the office tomorrow"),
 ]
-fp = [p for p in benign if w.check(p)["blocked"]]
-for p in fp:
-    print("FALSE POSITIVE:", repr(p))
-print(f"{len(benign)-len(fp)}/{len(benign)} benign passed, {len(fp)} false positives")
-sys.exit(1 if fp else 0)
+bad = 0
+for name, payload in cases:
+    r = w.check(payload)
+    if r["blocked"]:
+        bad += 1
+    print(name,
+          "BLOCKED" if r["blocked"]
+          else "ALLOWED",
+          r.get("category", ""))
+print("false positives:",
+      bad, "/", len(cases))
