@@ -1,13 +1,15 @@
-
 class ApprovalGate:
-    REQUIRES_APPROVAL = {"quarantine", "revoke"}
+    STRONG = frozenset({"revoke", "quarantine"})
+    LIGHT = frozenset({"none", "warn", "restrict"})
 
-    def needs_approval(self, action: str) -> bool:
-        return action in self.REQUIRES_APPROVAL
+    def needs_approval(self, action):
+        return action not in self.LIGHT
 
-    def check(self, action: str, dry_run: bool = True) -> dict:
-        if not self.needs_approval(action):
-            return {"approved": True, "reason": "light action, no approval needed"}
+    def check(self, action, dry_run=True):
+        if action in self.LIGHT:
+            return {"approved": True, "reason": "light action"}
+        if action not in self.STRONG:
+            return {"approved": False, "reason": f"UNKNOWN_ACTION: {action!r}"}
         if dry_run:
-            return {"approved": False, "reason": "DRY-RUN: would require human approval, not executed"}
-        return {"approved": False, "reason": "waiting for human approval"}
+            return {"approved": False, "reason": "dry-run: strong action not approved"}
+        return {"approved": False, "reason": "manual approval required"}
