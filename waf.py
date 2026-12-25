@@ -52,6 +52,29 @@ class WAFGuard:
         self.patterns.setdefault("HPP", []).extend([
             r"\b(\w+)=[^&\s\x01]*&\1=",
         ])
+
+        self.patterns["GraphQL"] += [
+            r"(\b\w+\d*\s*:\s*\w+\s*\{[^}]*\}\s*){4,}",
+            r"@(skip|include)\s*\(",
+            r"fragment\s+\w+\s+on\s+\w+\s*\{[^}]*\.\.\.",
+            r"mutation\s*\{[^}]*\b(delete|remove|drop)\w*",
+            r"(\{\s*\w+\s*){8,}",
+        ]
+        self.patterns["JWT"] += [
+            r"eyjhbgcioijot05",
+            r'"jku"\s*:',
+            r'"x5u"\s*:',
+            r'"jwk"\s*:',
+            r'"crit"\s*:',
+        ]
+
+        self.patterns["GraphQL"] += [
+            r"(\b\w+\s*:\s*\w+\s*\([^)]*\)\s*\{[^}]*\}\s*){3,}",
+            r"fragment\s+\w+\s+on\s+\w+\s*\{[^}]*\}\s*\{[^}]*\.\.\.",
+        ]
+        self.patterns["JWT"] += [
+            r"eyjhbgcioijob25l",
+        ]
         self.compiled = {cat: [re.compile(p) for p in pats] for cat, pats in self.patterns.items()}
 
     def _normalize(self, payload):
