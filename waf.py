@@ -93,6 +93,16 @@ class WAFGuard:
             r"<audience>https?://evil\.",
             r'destination="https?://evil\.',
         ]
+
+        self.patterns["WebSocket"] = [
+            r"(?is)upgrade:\s*websocket.*origin:\s*https?://evil\.",
+            r"(?i)^ws://[^\s]*[?&]token=",
+            r'"channel"\s*:\s*"admin"',
+            r"(?is)upgrade:\s*websocket(?!.*origin:)",
+        ]
+        self.patterns["Smuggling"] = [
+            r"(?i)content_length\s*:",
+        ]
         self.compiled = {cat: [re.compile(p) for p in pats] for cat, pats in self.patterns.items()}
 
     def _normalize(self, payload):
