@@ -108,6 +108,22 @@ class WAFGuard:
             r"(?:[A-Za-z_]+\{){6,}",
             r"\{\s*admin\w*\s*\{",
         ]
+
+        self.patterns["Deserialization"] += [
+            r'\bO:\d+:"',
+            r"\bgasv[A-Za-z0-9+/=]{8,}",
+            r"!ruby/object",
+            r"_\$\$nd_func\$\$_",
+            r"!!(?:javax|java)\.",
+        ]
+        self.patterns["ProtoPollution"] += [
+            r"__definegetter__",
+            r'"prototype"\s*:\s*\{',
+        ]
+
+        self.patterns["Deserialization"] += [
+            r":[0-9]+:\"[a-z]+\":[0-9]+:\{",
+        ]
         self.compiled = {cat: [re.compile(p) for p in pats] for cat, pats in self.patterns.items()}
 
     def _normalize(self, payload):
