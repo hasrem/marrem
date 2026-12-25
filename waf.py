@@ -24,6 +24,8 @@ class WAFGuard:
         self.patterns["LDAP"] += [r"\)\([&|!]", r"\*\(\w+="]
         self.patterns["ProtoPollution"] += [r"constructor\s*\.\s*prototype"]
 
+        self.compiled = {cat: [re.compile(p) for p in pats] for cat, pats in self.patterns.items()}
+
     def _normalize(self, payload):
         text = payload
         for _ in range(5):
@@ -38,9 +40,9 @@ class WAFGuard:
 
     def check(self, payload: str):
         low = self._normalize(payload)
-        for cat, pats in self.patterns.items():
+        for cat, pats in self.compiled.items():
             for p in pats:
-                if re.search(p, low):
+                if p.search(low):
                     return {"blocked": True, "category": cat, "payload": payload}
         return {"blocked": False, "category": "clean", "payload": payload}
 if __name__ == "__main__":
