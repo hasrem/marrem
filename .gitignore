@@ -18,3 +18,4 @@ path_test/
 brake_state.json
 brake_state.json.lock
 aoun_logs.json
+waf.log*

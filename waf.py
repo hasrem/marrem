@@ -1,4 +1,10 @@
 import re
+import logging
+from logging.handlers import RotatingFileHandler
+_h = RotatingFileHandler("waf.log", maxBytes=1000000, backupCount=3)
+_h.setFormatter(logging.Formatter("%(asctime)s %(message)s"))
+logging.getLogger().addHandler(_h)
+logging.getLogger().setLevel(logging.INFO)
 from urllib.parse import unquote
 class WAFGuard:
     def __init__(self):
@@ -38,13 +44,18 @@ class WAFGuard:
         joined = re.sub(r"/\*.*?\*/", "", text, flags=re.S)
         return (spaced + chr(1) + joined).lower()
 
+    def _log(self, cat, payload):
+        logging.info("%s len=%d sample=%r", cat, len(payload), payload[:100])
+
     def check(self, payload: str):
         if len(payload) > 32768:
+            self._log("Oversized", payload)
             return {"blocked": True, "category": "Oversized", "pattern": "len>32768"}
         low = self._normalize(payload)
         for cat, pats in self.compiled.items():
             for p in pats:
                 if p.search(low):
+                    self._log(cat, payload)
                     return {"blocked": True, "category": cat, "payload": payload}
         return {"blocked": False, "category": "clean", "payload": payload}
 if __name__ == "__main__":
