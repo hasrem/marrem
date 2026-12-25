@@ -13,7 +13,7 @@ class WAFGuard:
             "XSS": [r"<script", r"onerror\s*=", r"onload\s*=", r"javascript:", r"<img.*on", r"<svg.*on", r"document\.cookie", r"alert\s*\(", r"<iframe", r"eval\s*\(", r"<object", r"<embed", r"data:text/html", r"onfocus\s*=", r"ontoggle\s*=", r"onmouseover\s*=", r"onstart\s*=", r"formaction\s*=", r"<math", r"<details", r"<marquee", r"<video", r"<audio", r"<select", r"<keygen", r"<isindex", r"<form", r"<input", r"<div.*on", r"<body", r"<a\s+href"],
             "Path_Traversal": [r"\.\./", r"\.\.\\", r"/etc/passwd", r"/etc/shadow", r"windows\\system32", r"%2e%2e", r"\.\.%2f", r"%252e", r"\.\.%c0", r"win\.ini", r"config\.php", r"\.\.;", r"/etc/", r"\.\."],
             "RCE": [r";\s*cat\s", r"\|\s*cat", r"`.*`", r"\$\(.*\)", r"&&\s*ls", r";\s*ls", r"system\s*\(", r"exec\s*\(", r"popen\s*\(", r"wget\s+http", r"curl\s+http", r"nc\s+-e", r"bash\s+-i", r"(;|\||&&)\s*ping\s", r"(;|\||&&)\s*id\b", r"(;|\||&&)\s*whoami", r"(;|\||&&)\s*ls\s", r"(;|\||&&)\s*cat\s", r"&&\s*cat", r"\|\|\s*id", r"&&\s*whoami", r"&&\s*id", r";\s*id", r";\s*whoami"],
-            "SSRF": [r"169\.254\.169\.254", r"metadata\.google", r"localhost", r"127\.0\.0\.1", r"0\.0\.0\.0", r"10\.0\.0\.1", r"192\.168\.", r"172\.17\.", r"\[::1\]", r"internal-service", r"file://", r"dict://", r"gopher://", r"ftp://", r"2130706433", r"0x7f[0-9a-f]{6}", r"0*177\.0\.0\.1", r"\b127\.\d{1,3}\b"],
+            "SSRF": [r"169\.254\.169\.254", r"metadata\.google", r"localhost", r"127\.0\.0\.1", r"0\.0\.0\.0", r"10\.0\.0\.1", r"192\.168\.", r"172\.17\.", r"\[::1\]", r"internal-service", r"file://", r"dict://", r"gopher://", r"ftp://", r"2130706433", r"0x7f[0-9a-f]{6}", r"0x7f\.", r"0*177\.0\.0\.1", r"\b127\.\d{1,3}\b"],
         }
 
         self.patterns["CRLF"] = [r"[\r\n]\s*(set-cookie|location|content-type|content-length|host)\s*:", r"[\r\n]\s*(id|whoami|ls|cat|ping|curl|wget|bash|sh)\b"]
@@ -25,7 +25,7 @@ class WAFGuard:
         self.patterns["JNDI"] = [r"jndi\s*:"]
         self.patterns["ProtoPollution"] = [r"__proto__", r"constructor[\"']?\s*[:\]]\s*\{?\s*[\"']?prototype"]
 
-        self.patterns["SSTI"] += [r"\{%.*?%\}"]
+        self.patterns["SSTI"] += [r"\{%.*?%\}", r"%\{[^}]*[#@][^}]*\}"]
         self.patterns["JNDI"] += [r"\$\{[^}]*\$(lower|upper|env|sys):", r"ndi\s*:(ldap|rmi|dns)"]
         self.patterns["LDAP"] += [r"\)\([&|!]", r"\*\(\w+="]
         self.patterns["ProtoPollution"] += [r"constructor\s*\.\s*prototype"]
