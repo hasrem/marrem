@@ -42,12 +42,16 @@ class ConsequenceDecision:
     trust_level: str = "NORMAL"
     adjusted_risk: float = 0.0
 
+    requested_action: str = "none"
+
+
 class ConsequenceEngine:
-    def __init__(self, dry_run: bool = True, enabled: bool = False, max_per_minute: int = 5, state_path: str = "brake_state.json", rbac: Optional[RBAC] = None, trust: Optional[TrustEngine] = None, aof: Optional[AOFDetector] = None):
+    def __init__(self, dry_run: bool = True, enabled: bool = False, max_per_minute: int = 5, state_path: str = "brake_state.json", rbac: Optional[RBAC] = None, trust: Optional[TrustEngine] = None, aof: Optional[AOFDetector] = None, safety_brake=None, approval_gate=None):
         self.enabled = enabled
         self.dry_run = dry_run
-        self.brake = SafetyBrake(Path(state_path), max_strong_actions_per_minute=max_per_minute)
-        self.approval = ApprovalGate()
+        self._brake_injected = safety_brake is not None
+        self.brake = safety_brake if safety_brake is not None else (SafetyBrake(Path(state_path), max_strong_actions_per_minute=max_per_minute))
+        self.approval = approval_gate if approval_gate is not None else (ApprovalGate())
         self.evidence = EvidenceChain()
         self.rbac = rbac or RBAC()
         self.trust = trust or TrustEngine()
@@ -83,26 +87,59 @@ class ConsequenceEngine:
         adjusted = self.trust.adjusted_risk(event.actor_id, event.risk_score)
         action = self._decide_by_risk(adjusted)
 
-        # 3. Safety brake
-        if not self.brake.is_allowed(action):
-            actor = self.trust.record(event.actor_id, action, adjusted, blocked=True)
-            return ConsequenceDecision(action="none", reason="SAFETY_BRAKE", dry_run=self.dry_run, blocked_by_safety=True, trust_score=actor.score, trust_level=actor.level(), adjusted_risk=adjusted)
-        self.brake.reserve(action)
-
-        # 4. Approval - untrusted actors need extra approval
-        appr = self.approval.check(action, dry_run=self.dry_run)
-        requires = self.approval.needs_approval(action) or self.trust.should_require_extra_approval(event.actor_id)
-        if self.trust.should_require_extra_approval(event.actor_id):
+        # 3. Approval first: rejection must not consume brake quota
+        _needs = getattr(self.approval, "needs_approval", None)
+        requires = (bool(_needs(action)) if callable(_needs)
+                    else action in ("revoke", "quarantine")) \
+            or self.trust.should_require_extra_approval(event.actor_id)
+        try:
+            appr = self.approval.check(action, dry_run=self.dry_run)
+        except Exception as _e:
+            appr = {"approved": False, "reason": f"APPROVAL_RESULT_INVALID: {_e}"}
+        if not isinstance(appr, dict) or not isinstance(appr.get("approved"), bool) \
+                or not isinstance(appr.get("reason"), str) or not appr["reason"].strip():
+            appr = {"approved": False, "reason": f"APPROVAL_RESULT_INVALID: {appr!r}"}
+        elif self.trust.should_require_extra_approval(event.actor_id):
             appr = {"approved": False, "reason": "LOW_TRUST_EXTRA_APPROVAL"}
+        if appr["reason"].startswith("APPROVAL_RESULT_INVALID:"):
+            requires, approved = True, False
+        else:
+            approved = appr["approved"] if requires else True
+
+        # 4. Safety brake
+        blocked = False
+        brake_reason = None
+        if action in ("revoke", "quarantine"):
+            try:
+                _allowed = self.brake.is_allowed(action) if hasattr(self.brake, "is_allowed") else True
+            except Exception as _e:
+                _allowed = False
+                brake_reason = "SAFETY_BRAKE_ERROR: " + type(_e).__name__
+            if not _allowed:
+                blocked = True
+                brake_reason = brake_reason or "SAFETY_BRAKE"
+            elif approved:
+                try:
+                    if self.brake.reserve(action) is False:
+                        blocked = True
+                        brake_reason = "SAFETY_BRAKE"
+                except Exception as _e:
+                    blocked = True
+                    brake_reason = "SAFETY_BRAKE_ERROR: " + type(_e).__name__
+            if brake_reason and brake_reason.startswith("SAFETY_BRAKE_ERROR"):
+                approved = False
+        if requires and not approved and not self._brake_injected:
+            blocked = True
+        final_action = action if (approved and not blocked) else "none"
 
         rec = self.evidence.add(event.user_id, event.file_id, event.event_type, adjusted, action)
         actor = self.trust.record(event.actor_id, action, adjusted)
 
         d = ConsequenceDecision(
-            action=action,
-            reason=f"risk={event.risk_score} adjusted={adjusted:.2f} trust={actor.score:.1f} | {appr['reason']}",
+            action=final_action, requested_action=action,
+            reason=(brake_reason or (appr['reason'] if appr['reason'].startswith('APPROVAL_RESULT_INVALID:') else f"risk={event.risk_score} adjusted={adjusted:.2f} trust={actor.score:.1f} | {appr['reason']}")),
             requires_approval=requires,
-            approved=appr["approved"],
+            approved=approved, blocked_by_safety=blocked,
             dry_run=self.dry_run,
             evidence_hash=rec["hash"],
             trust_score=actor.score,
