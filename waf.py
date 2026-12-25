@@ -1,4 +1,5 @@
 import re
+from urllib.parse import unquote
 class WAFGuard:
     def __init__(self):
         self.patterns = {
@@ -8,8 +9,20 @@ class WAFGuard:
             "RCE": [r";\s*cat\s", r"\|\s*cat", r"`.*`", r"\$\(.*\)", r"&&\s*ls", r";\s*ls", r"system\s*\(", r"exec\s*\(", r"popen\s*\(", r"wget\s+http", r"curl\s+http", r"nc\s+-e", r"bash\s+-i", r"(;|\||&&)\s*ping\s", r"(;|\||&&)\s*id\b", r"(;|\||&&)\s*whoami", r"(;|\||&&)\s*ls\s", r"(;|\||&&)\s*cat\s", r"&&\s*cat", r"\|\|\s*id", r"&&\s*whoami", r"&&\s*id", r";\s*id", r";\s*whoami"],
             "SSRF": [r"169\.254\.169\.254", r"metadata\.google", r"localhost", r"127\.0\.0\.1", r"0\.0\.0\.0", r"10\.0\.0\.1", r"192\.168\.", r"172\.17\.", r"\[::1\]", r"internal-service", r"file://", r"dict://", r"gopher://", r"ftp://"],
         }
+
+    def _normalize(self, payload):
+        text = payload
+        for _ in range(5):
+            decoded = unquote(text)
+            if decoded == text:
+                break
+            text = decoded
+        spaced = re.sub(r"/\*.*?\*/", " ", text, flags=re.S)
+        joined = re.sub(r"/\*.*?\*/", "", text, flags=re.S)
+        return (spaced + "\n" + joined).lower()
+
     def check(self, payload: str):
-        low = payload.lower()
+        low = self._normalize(payload)
         for cat, pats in self.patterns.items():
             for p in pats:
                 if re.search(p, low):

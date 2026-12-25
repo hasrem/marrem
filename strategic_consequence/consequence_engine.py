@@ -1,4 +1,5 @@
 from dataclasses import dataclass, field
+import math
 from typing import Dict, Any, Optional
 import time
 from pathlib import Path
@@ -15,6 +16,7 @@ from .auto_learner import AutoLearner
 from .voice_guard import VoiceGuard
 from .vendor_guard import VendorGuard
 from .phish_guard import PhishGuard
+from .validators import validate_identifier, validate_risk_score, validate_event_type
 
 @dataclass
 class ConsequenceEvent:
@@ -23,6 +25,21 @@ class ConsequenceEvent:
     file_id: str
     risk_score: float = 0.0
     metadata: Dict[str, Any] = field(default_factory=dict)
+
+    def __post_init__(self):
+        self.event_type = validate_event_type(self.event_type)
+        self.user_id = validate_identifier(self.user_id, "user_id")
+        self.actor_id = validate_identifier(self.actor_id, "actor_id")
+        if self.file_id is not None:
+            self.file_id = validate_identifier(self.file_id, "file_id")
+        validate_risk_score(self.risk_score)
+        if isinstance(self.timestamp, bool) or not isinstance(self.timestamp, (int, float)) \
+                or not math.isfinite(self.timestamp):
+            raise ValueError("timestamp must be a finite number")
+        if self.timestamp <= 0:
+            raise ValueError("timestamp must be positive")
+        if not isinstance(self.metadata, dict):
+            raise TypeError("metadata must be a dict")
     timestamp: float = field(default_factory=time.time)
     actor_id: str = "system"
 
