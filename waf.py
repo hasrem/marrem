@@ -48,6 +48,11 @@ class WAFGuard:
         logging.info("%s len=%d sample=%r", cat, len(payload), payload[:100])
 
     def check(self, payload: str):
+        if isinstance(payload, bytes):
+            payload = payload.decode("utf-8", "ignore")
+        if not isinstance(payload, str):
+            self._log("InvalidType", repr(payload))
+            return {"blocked": True, "category": "InvalidType", "pattern": type(payload).__name__}
         if len(payload) > 32768:
             self._log("Oversized", payload)
             return {"blocked": True, "category": "Oversized", "pattern": "len>32768"}
