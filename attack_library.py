@@ -231,3 +231,12 @@ _REGEX_PATTERNS += [
     ("PHP", r"\b(filegroup|fileowner|fileperms|strrev|array_diff|array_map|array_filter|call_user_func(_array)?|create_function|preg_replace_callback|mb_parse_str|get_defined_vars|zend_\w+|zlib_\w+|gz(inflate|deflate|decode|uncompress)\w*)\s*\("),
     ("PHP", r"\$\{\s*\w+\s*\("),
 ]
+_REGEX_PATTERNS += [
+    ("LFI", r"(0x(5c|2e|2f)){2,}"),
+    ("LFI", r"/(etc|proc|sys|dev|root)/[\w.\-]{1,40}"),
+    ("LFI", r"/(var/(log|www)|tmp|home/\w{1,30})/[\w.\-]{1,40}"),
+    ("LFI", r"[\w\-]{1,40}\.(sql|dump|bak|backup|old|orig|swp)(\.(zip|gz|tar|bz2|7z))?\b"),
+    ("LFI", r"/\.(git|svn|hg|env|aws|ssh|opencode|config)/"),
+    ("LFI", r"(wp-content|uploads?)/[\w./\-]{1,80}\.(log|sql|bak|php\d?)\b"),
+    ("LFI", r"/[\w\-]{1,40}\.log\b"),
+]
