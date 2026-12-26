@@ -221,3 +221,13 @@ _REGEX_PATTERNS += [
     ("RCE", r"[;&|]\s*cd\s+[/\\.\w]"),
     ("RCE", r"\bcolumn\s+(/|etc|passwd)"),
 ]
+_REGEX_PATTERNS += [
+    ("PHP", r"<\?(php|=)"),
+    ("PHP", r"\b[oa]:\d+:\{?[\"']"),
+    ("PHP", r"(?<!token=)(?<!token:)\bsess_[a-z0-9]{8,}"),
+    ("PHP", r"\b(compress\.(bzip2|zlib)|php://(filter|input|expect|data|fd)|expect://|zip://|phar://|glob://|rar://)"),
+    ("PHP", r"(x-)?file-?name[:=][^\s]*\.(php\d?|phtml|phar|jsp|jspx|asp|aspx|exe|sh|py|pl|cgi)\b"),
+    ("PHP", r"\.(php\d?|phtml)\.{2,}"),
+    ("PHP", r"\b(filegroup|fileowner|fileperms|strrev|array_diff|array_map|array_filter|call_user_func(_array)?|create_function|preg_replace_callback|mb_parse_str|get_defined_vars|zend_\w+|zlib_\w+|gz(inflate|deflate|decode|uncompress)\w*)\s*\("),
+    ("PHP", r"\$\{\s*\w+\s*\("),
+]
