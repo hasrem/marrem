@@ -5,7 +5,7 @@ from urllib.error import HTTPError, URLError
 from stateful import StatefulGuard
 from campaign import CampaignGuard
 
-BACKEND = os.environ.get("BACKEND", "http://127.0.0.1:9000")
+BACKEND = os.environ.get("BACKEND", "http://127.0.0.1:8001")
 MODE = os.environ.get("CAMPAIGN_MODE", "shadow")  # shadow | enforce
 guard = StatefulGuard()
 campaign = CampaignGuard()
