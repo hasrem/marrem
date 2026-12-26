@@ -245,3 +245,8 @@ _REGEX_PATTERNS += [
     ("RFI", r"[\w.\-]{1,30}=[\"']?https?://[^\s\"'&]{1,100}\.(php\d?|phtml|jsp|asp|aspx|txt|sh)\b"),
     ("RFI", r"[\w.\-]{1,30}=(jar:file:|file:/)"),
 ]
+_REGEX_PATTERNS += [
+    ("GENERIC", r"%(00|0[0-8bcef]|1[0-9a-f]|7f|f[5-9a-f]|ff)"),
+    ("GENERIC", r"(file)?name=\"[^\"]{0,60}[;\\&][^\"]{0,60}\""),
+    ("GENERIC", r"content-disposition:[^\n]{0,120}filename=[^\s;\"]{0,60}[;\\]"),
+]
