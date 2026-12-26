@@ -26,8 +26,8 @@ jobs:
           docker build -t aoun-shield .
           docker run -d --name shield -p 8080:8080 aoun-shield
           for i in $(seq 1 15); do curl -s -o /dev/null http://127.0.0.1:8080/ && break; sleep 1; done
-          code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 5 "http://127.0.0.1:8080/search?q=%27%20OR%201=1%20--")
+          code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 5 "http://127.0.0.1:8080/search?q=%27%20OR%201=1%20--" || echo 000)
           echo "attack status: $code"
           docker logs shield || true
           curl -s -i "http://127.0.0.1:8080/search?q=%27%20OR%201=1%20--" || true
-          docker logs aoun; test "$code" = "403"
+          docker logs shield; test "$code" = "403"
