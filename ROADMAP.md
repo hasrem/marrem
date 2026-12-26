@@ -1,7 +1,7 @@
 # Roadmap - لا نحيد عنه
 1. Risk Scoring [DONE]
 2. Normalization [DONE]
-3. Stateful: rate limiting وتتبع تسلسل الطلبات
+3. Stateful [DONE]
 4. API Protection: فحص ضد schema
 5. ML Anomaly: انحراف عن الطبيعي جنب الـrules
 6. Proxy: reverse proxy حقيقي
