@@ -188,6 +188,20 @@ class WAFGuard:
             r"x-http-method-override",
             r"content-type: text/plain.*admin",
         ]
+
+        self.patterns.setdefault("WebSocket", [])
+        self.patterns["WebSocket"] += [
+            r"ws://",
+            r"flood=true|messages=[0-9]{4,}",
+            r"frame_size=[0-9]{7,}",
+            r"zip_bomb=true",
+            r"sec-websocket-protocol: admin",
+        ]
+        self.patterns["SSE"] = [
+            r"injected event",
+            r"auth=none",
+            r"retry:\s*0\b",
+        ]
         self.compiled = {cat: [re.compile(p) for p in pats] for cat, pats in self.patterns.items()}
 
     def _normalize(self, payload):
