@@ -268,3 +268,13 @@ _REGEX_PATTERNS += [
     ("JAVA", r"\b(java|javax|com\.sun|org\.omg|com\.opensymphony|sun|jdk|oracle)\.[\w.]{1,60}"),
     ("JAVA", r"\b(runtime|prototypeserializ\w*|ro0ab|aced0005|serializ\w*)\b"),
 ]
+_REGEX_PATTERNS += [
+    ("SQLI", r"\b(rand|db_name|database|schema_name|concat_ws|group_concat|load_file|benchmark|pg_sleep|extractvalue|updatexml|unhex|substring|substr|information_schema|pg_catalog|northwind|xp_cmdshell)\s*\(?"),
+    ("SQLI", r"\bunion\s+(all\s+)?(select|[a-z]\b)"),
+    ("SQLI", r"::(int|integer|text|varchar|char|boolean|numeric|float|date|timestamp|bytea)\b"),
+    ("SQLI", r"\b(or|and)\s+\d+\s*(#|--|=|;)"),
+    ("SQLI", r"\bselect\s+[\w(]"),
+    ("SQLI", r"\"\$(exists|ne|gt|lt|gte|lte|regex|where|or|and|in|nin|expr)\"\s*:"),
+    ("SQLI", r"\blike\s+.{1,40}\bescape\b"),
+    ("SQLI", r"['\"]\s*(#|;\s*--|\s--\s)"),
+]
