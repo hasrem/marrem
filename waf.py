@@ -218,6 +218,25 @@ class WAFGuard:
             r"/path/\.\./admin",
             r"host: origin\..*direct=true",
         ]
+
+        self.patterns["Smuggling"] = [
+            r"content-length:.*transfer-encoding:",
+            r"transfer-encoding:.*content-length:",
+            r"transfer-encoding\s+:",
+            r"transfer-encoding:\t",
+            r"xchunked",
+            r"transfer_encoding",
+            r"content-length:.*content-length:",
+            r"content-length: \d+;",
+            r"content-length\s+:",
+            r"content-length:\x0b",
+            r"\s{2}transfer-encoding:",
+            r"transfer-encoding:.*transfer-encoding:",
+            r"transfer-encoding:\s{2}",
+            r"content-length: 0 .*get /admin",
+            r"chunked;",
+            r"content-length: \+",
+        ]
         self.compiled = {cat: [re.compile(p) for p in pats] for cat, pats in self.patterns.items()}
 
     def _normalize(self, payload):
