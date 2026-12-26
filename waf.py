@@ -281,6 +281,22 @@ class WAFGuard:
             r"padding_error",
             r"timing_leak",
         ]
+
+        self.patterns["BusinessLogic"] = [
+            r"(quantity|price|points|shipping)=-",
+            r"total=0(\.00)?\b",
+            r"item=.*price=1$",
+            r"discount=1\d\d%",
+            r"coupon=.*coupon=",
+            r"payment_status=skipped",
+            r"skip_step",
+            r"currency=.*rate=",
+            r"quantity=\d{7,}",
+            r"rounding=down",
+            r"amount=\d{4,}.*original=",
+            r"days=\d{4,}",
+            r"referrer=self",
+        ]
         self.compiled = {cat: [re.compile(p) for p in pats] for cat, pats in self.patterns.items()}
 
     def _normalize(self, payload):
