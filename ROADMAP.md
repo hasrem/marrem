@@ -4,7 +4,7 @@
 3. Stateful [DONE]
 4. API Protection [DONE]
 5. ML Anomaly [DONE]
-6. Proxy: reverse proxy حقيقي
+6. Proxy [DONE]
 7. CI/CD + SAST: GitHub Actions وSemgrep
 8. LLM Protection: prompt injection
 قاعدة: لا مرحلة جديدة قبل شرط خروج اللي قبلها
