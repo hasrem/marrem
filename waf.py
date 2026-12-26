@@ -237,6 +237,21 @@ class WAFGuard:
             r"chunked;",
             r"content-length: \+",
         ]
+
+        self.patterns["Race"] = [
+            r"parallel=\d+",
+            r"reuse=true",
+            r"double_spend",
+            r"concurrent",
+            r"lock=none",
+            r"race",
+            r"toctou",
+            r"parallel_requests",
+            r"balance_check=skip",
+            r"idempotency_key=none",
+            r"parallel_attempts",
+            r"reuse_token",
+        ]
         self.compiled = {cat: [re.compile(p) for p in pats] for cat, pats in self.patterns.items()}
 
     def _normalize(self, payload):
