@@ -1,6 +1,6 @@
 FROM python:3.12-slim
 WORKDIR /app
-COPY waf.py normalize.py stateful.py api_guard.py anomaly.py proxy.py ./
+COPY waf.py stateful.py api_guard.py anomaly.py proxy.py ./
 RUN useradd -m shield
 USER shield
 EXPOSE 8080
