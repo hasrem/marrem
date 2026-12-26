@@ -14,7 +14,7 @@ class Proxy(BaseHTTPRequestHandler):
             self.wfile.write(f"Blocked by AOUN Shield: {r['reason']}".encode()); return
         req = urllib.request.Request(BACKEND + self.path, data=body or None, method=self.command)
         try:
-            with urllib.request.urlopen(req) as resp:
+            with urllib.request.urlopen(req) as resp:  # nosec B310 - fixed localhost backend
                 data = resp.read()
                 self.send_response(resp.status); self.end_headers(); self.wfile.write(data)
         except urllib.error.URLError as e:
