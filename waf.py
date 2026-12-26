@@ -202,6 +202,22 @@ class WAFGuard:
             r"auth=none",
             r"retry:\s*0\b",
         ]
+
+        self.patterns["Cache"] = [
+            r"x-forwarded-host: evil\.",
+            r"x-host: evil\.",
+            r"x-original-url:",
+            r"x-rewrite-url:",
+            r"callback=evil",
+            r"^get .*content-length:",
+            r"/account[^\s]*\.css",
+            r"^purge ",
+            r"cache-control: public.*set-cookie",
+            r"no vary header",
+            r"x-forwarded-host: a{20,}",
+            r"/path/\.\./admin",
+            r"host: origin\..*direct=true",
+        ]
         self.compiled = {cat: [re.compile(p) for p in pats] for cat, pats in self.patterns.items()}
 
     def _normalize(self, payload):
