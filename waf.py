@@ -162,6 +162,17 @@ class WAFGuard:
             r"session unchanged",
             r"domain=\.example",
         ]
+
+        self.patterns.setdefault("OAuth", [])
+        self.patterns["OAuth"] += [
+            r"redirect_uri=https://[^\s]*\.evil\.",
+            r"reused=true",
+            r"[?&]client_secret=",
+            r"code_challenge_method=plain",
+            r"[?&]access_token=",
+            r"rotation=false",
+            r"next=https://evil\.",
+        ]
         self.compiled = {cat: [re.compile(p) for p in pats] for cat, pats in self.patterns.items()}
 
     def _normalize(self, payload):
