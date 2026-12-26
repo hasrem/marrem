@@ -50,4 +50,4 @@ class Proxy(BaseHTTPRequestHandler):
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", "8080"))
     print(f"AOUN proxy on :{port} -> {BACKEND} (campaign={MODE})", flush=True)
-    ThreadingHTTPServer(("0.0.0.0", port), Proxy)  # nosec B104
+    ThreadingHTTPServer(("0.0.0.0", port), Proxy).serve_forever()  # nosec B104
