@@ -267,6 +267,20 @@ class WAFGuard:
             r"ttl=0",
             r"url=http://[^\x00-\x7f]",
         ]
+
+        self.patterns["Crypto"] = [
+            r"algo=(des|rc4)\b",
+            r"aes-ecb",
+            r"hardcoded_key",
+            r"math\.random",
+            r"iv=0{8,}",
+            r"salt=none",
+            r"encryption=base64",
+            r"verify_ssl=false",
+            r"accept_expired_cert",
+            r"padding_error",
+            r"timing_leak",
+        ]
         self.compiled = {cat: [re.compile(p) for p in pats] for cat, pats in self.patterns.items()}
 
     def _normalize(self, payload):
