@@ -21,12 +21,11 @@ jobs:
         run: |
           pip install bandit -q
           bandit -ll -r waf.py stateful.py api_guard.py anomaly.py proxy.py
-         - name: Docker build and smoke
-            run: |
-              docker build -t aoun-shield .
-              docker run -d --name shield -p 8080:8080 aoun-shield
-              sleep 3
-              code=$(curl -s -o /dev/null -w "%{http_code}" "http://127.0.0.1:8080/search?q=%27%20OR%201=1%20--")
-              echo "attack status: $code"
-              test "$code" = "403"
-       
+      - name: Docker build and smoke
+        run: |
+          docker build -t aoun-shield .
+          docker run -d --name shield -p 8080:8080 aoun-shield
+          sleep 3
+          code=$(curl -s -o /dev/null -w "%{http_code}" "http://127.0.0.1:8080/search?q=%27%20OR%201=1%20--")
+          echo "attack status: $code"
+          test "$code" = "403"
