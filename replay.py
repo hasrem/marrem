@@ -7,7 +7,7 @@ def log_request(ip, method, path, body, verdict):
     if not LOG:
         return
     rec = {"ts": time.time(), "ip": ip, "method": method, "path": path,
-           "body": body.decode("utf-8", "ignore"),
+           "body": body.decode("utf-8", "ignore") if isinstance(body, bytes) else body,
            "blocked": verdict["blocked"], "reason": verdict.get("reason", "")}
     with open(LOG, "a") as f:
         f.write(json.dumps(rec) + "\n")
@@ -26,6 +26,7 @@ def replay(path):
             missed += 1
             print(f"MISSED was={r['reason']} {r['method']} {r['path']}")
     print(f"total={total} new_blocks={new_blocks} missed={missed}")
+    return total, new_blocks, missed
 
 if __name__ == "__main__":
     replay(sys.argv[1])
