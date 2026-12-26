@@ -173,6 +173,21 @@ class WAFGuard:
             r"rotation=false",
             r"next=https://evil\.",
         ]
+
+        self.patterns.setdefault("GraphQL", [])
+        self.patterns["GraphQL"] += [
+            r"pasword|\{usr\{",
+        ]
+        self.patterns["API"] = [
+            r'"isadmin"\s*:\s*true',
+            r"/api/users/[0-9]+/profile.*bearer",
+            r"rate_limit=none|attempt=[0-9]{3,}",
+            r"traceback \(most recent call last\)",
+            r"deprecated=true",
+            r"password_hash|\bssn\b",
+            r"x-http-method-override",
+            r"content-type: text/plain.*admin",
+        ]
         self.compiled = {cat: [re.compile(p) for p in pats] for cat, pats in self.patterns.items()}
 
     def _normalize(self, payload):
