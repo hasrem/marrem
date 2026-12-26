@@ -200,3 +200,14 @@ _REGEX_PATTERNS += [
     ("RCE", r"(?<![-\w])(invoke|remove|get|set|new|start|stop|out|import|export|add|clear|copy|move|rename|test|write|read|enable|disable)-(item|expression|command|webrequest|restmethod|process|service|content|file|object|module|path|property|childitem|location|host|output|error|warning|verbose|debug|information|progress|transcript|session|pssession|credential|acl|executionpolicy|variable|alias|function|drive|provider|eventlog|hotfix|computerinfo|netadapter|firewallrule|scheduledtask|registrykey|certificate|random|date|history|job|member|unique|sort|group|measure|select|where|foreach|format|convertto|convertfrom|compare|tee|wait|receive|send|connect|disconnect|enter|exit|push|pop|join|split|resolve|search|show|hide|lock|unlock|mount|dismount|install|uninstall|update|repair|backup|restore|compress|expand|publish|register|unregister|grant|revoke|protect|unprotect|initialize|invoke)\b"),
     ("RCE", r"[;&|]\s*(iwr|irm|iex|iwmi|gwmi|gci|gc|ls|dir|findstr|attrib|icacls|whoami|hostname|ipconfig|systeminfo|tasklist|netstat|quser|reg|sc|schtasks|wmic|powershell|pwsh|cmd|rundll32|regsvr32|mshta|certutil|bitsadmin|forfiles|pcalua|mofcomp|installutil|msbuild|wscript|cscript)\b"),
 ]
+_REGEX_PATTERNS += [
+    ("SQLI", r"\bdeclare\s+@\w+"),
+    ("SQLI", r"\bcollate\s+\w+"),
+    ("SQLI", r"/\*\+"),
+    ("SQLI", r"\bmsys\w+"),
+    ("SQLI", r"\b(xor|insert|mid|substring|substr|char|ascii|ord|hex|unhex|extractvalue|updatexml|load_file|group_concat|concat_ws|database|version|user|schema|information_schema)\s*\("),
+    ("SQLI", r"\b(xor|and|or)\s+\d+\s*[-+*/=<>]"),
+    ("SQLI", r"['\"]\s*(--(\s|$)|#|/\*)"),
+]
+
+_REGEX_PATTERNS += [("SQLI", r"\b(left|right)\s*\(\s*['\"0-9@]")]
