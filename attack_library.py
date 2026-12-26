@@ -66,7 +66,7 @@ def normalize(text):
     d=''.join(c for c in d if c not in '\u200b\u200c\u200d\ufeff')
     text = d
     import base64 as _b64
-    for _tok in re.findall(r'[A-Za-z0-9+/=_\-]{16,}', text):
+    for _tok in [t[i:] for t in re.findall(r'[A-Za-z0-9+/=_\-]{12,}', text) for i in range(4)]:
         try:
             _raw = _b64.b64decode(_tok + '=' * (-len(_tok) % 4), validate=False)
             _dec = _raw.decode('utf-8', 'ignore')
@@ -263,4 +263,8 @@ _REGEX_PATTERNS += [
     ("JAVA", r"\b(java\.lang|javax\.|processbuilder|runtime\.getruntime|scriptengine|classloader|forname|getclass\(\)|newinstance|defineclass|ognl|mvel|spel|jndi:|ldap://|rmi://|dns://)"),
     ("JAVA", r"\$\{jndi:"),
     ("JAVA", r"\b(instantiat\w+|whileclosure|groovy|freemarker|velocity|thymeleaf)\b"),
+]
+_REGEX_PATTERNS += [
+    ("JAVA", r"\b(java|javax|com\.sun|org\.omg|com\.opensymphony|sun|jdk|oracle)\.[\w.]{1,60}"),
+    ("JAVA", r"\b(runtime|prototypeserializ\w*|ro0ab|aced0005|serializ\w*)\b"),
 ]
