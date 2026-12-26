@@ -74,6 +74,9 @@ def normalize(text):
                 text += ' ' + _dec
         except Exception:
             pass
+    import html as _html
+    text = _html.unescape(text)
+    text = re.sub(r'&(tab|newline|colon);', '', text, flags=re.I)
     text = text.lower().replace('/**/', ' ')
     return re.sub(r'\s+', ' ', text)
 
@@ -294,4 +297,10 @@ _REGEX_PATTERNS += [
     ("PHP", r"<\?php\s"),
     ("PHP", r"\b(mbstring\.[\w.]+|opcache\.[\w.]+|unserialize_max_depth|memory_limit|allow_url_\w+|disable_functions|open_basedir|auto_prepend_file|auto_append_file|error_reporting|display_errors|php_value|php_admin_value)\s*="),
     ("PHP", r"\$\{['\"]\w+['\"]\}"),
+]
+_REGEX_PATTERNS += [
+    ("XSS", r"<\s*(meta\s+http-equiv|import|vmlframe|isindex|object|embed|form|button|details|math|svg|video|audio|body|frameset|frame|applet|base|link)\b"),
+    ("XSS", r"url\(\s*['\"]?\s*(javascript|vbscript|data)\s*:"),
+    ("XSS", r"<\s*input[^>]{0,80}\bpattern\s*="),
+    ("XSS", r"\b(javascript|vbscript|livescript|mocha)\s*:"),
 ]
