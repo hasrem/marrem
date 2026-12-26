@@ -252,6 +252,15 @@ class WAFGuard:
             r"parallel_attempts",
             r"reuse_token",
         ]
+
+        self.patterns["Upload"] = [
+            r"filename=[^\s]*\.(php|phtml|phar|asp|aspx|jsp|exe|sh)(\.|;| |$)",
+            r"filename=\.htaccess",
+            r"filename=web\.config",
+            r"\.svg .*<script",
+            r"gif89a.*<\?php",
+            r"entry=\.\./",
+        ]
         self.compiled = {cat: [re.compile(p) for p in pats] for cat, pats in self.patterns.items()}
 
     def _normalize(self, payload):
