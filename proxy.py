@@ -4,9 +4,11 @@ from urllib.request import Request, urlopen
 from urllib.error import HTTPError, URLError
 from stateful import StatefulGuard
 from campaign import CampaignGuard
+from replay import log_request
 
 BACKEND = os.environ.get("BACKEND", "http://127.0.0.1:8001")
-MODE = os.environ.get("CAMPAIGN_MODE", "shadow")  # shadow | enforce
+MODE = os.environ.get("CAMPAIGN_MODE", "shadow")
+WAF_MODE = os.environ.get("WAF_MODE", "enforce")  # shadow | enforce
 guard = StatefulGuard()
 campaign = CampaignGuard()
 
@@ -16,9 +18,12 @@ class Proxy(BaseHTTPRequestHandler):
         length = int(self.headers.get("Content-Length", 0))
         body = self.rfile.read(length) if length else b""
         verdict = guard.check_request(ip, self.path, self.path + " " + body.decode("utf-8", "ignore"))
-        if verdict["blocked"]:
+        log_request(ip, self.command, self.path, body, verdict)
+        if verdict["blocked"] and WAF_MODE == "enforce":
             campaign.record(ip, self.path, 403, self.headers.get("User-Agent", ""))
             return self._reply(403, f"Blocked: {verdict['reason']}".encode())
+        elif verdict["blocked"]:
+            print(f"SHADOW would-block reason={verdict['reason']} path={self.path}", flush=True)
         headers = {k: v for k, v in self.headers.items()
                    if k.lower() not in ("host", "content-length", "connection")}
         req = Request(BACKEND + self.path, data=body or None,
