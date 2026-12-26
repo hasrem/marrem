@@ -26,3 +26,13 @@ python server.py
 ## Backup
 ./auto_backup.sh v29-server-v3-linked
 Result: Auto Backup PASS
+
+## Evasion Map - Complete (v1.0-map-complete)
+30 evasion rounds, each 16 attack cases, all blocked 16/16.
+- waf.py: WAFGuard, 43 pattern categories, 358 lines
+- test_evasion1.py ... test_evasion30.py: round tests
+- run_all.py: full regression + innocent traffic (0 false positives)
+- 65 commits, encrypted backup v69 (312 files)
+- Rounds covered: SQLi, XSS, RCE, LFI, SSRF, XXE, SSTI, NoSQL, LDAP,
+  JWT, GraphQL, WebSocket, HTTP2, Cache, Crypto, Race, Business Logic,
+  Cloud Metadata, and a final mixed round
