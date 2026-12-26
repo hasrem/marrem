@@ -261,6 +261,12 @@ class WAFGuard:
             r"gif89a.*<\?php",
             r"entry=\.\./",
         ]
+
+        self.patterns["Rebinding"] = [
+            r"rebind\.",
+            r"ttl=0",
+            r"url=http://[^\x00-\x7f]",
+        ]
         self.compiled = {cat: [re.compile(p) for p in pats] for cat, pats in self.patterns.items()}
 
     def _normalize(self, payload):
