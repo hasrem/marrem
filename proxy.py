@@ -1,26 +1,53 @@
-import os, urllib.request, urllib.error
+import os
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.request import Request, urlopen
+from urllib.error import HTTPError, URLError
 from stateful import StatefulGuard
-BACKEND = "http://127.0.0.1:8001"
+from campaign import CampaignGuard
+
+BACKEND = os.environ.get("BACKEND", "http://127.0.0.1:9000")
+MODE = os.environ.get("CAMPAIGN_MODE", "shadow")  # shadow | enforce
 guard = StatefulGuard()
+campaign = CampaignGuard()
+
 class Proxy(BaseHTTPRequestHandler):
     def _handle(self):
+        ip = self.client_address[0]
         length = int(self.headers.get("Content-Length", 0))
         body = self.rfile.read(length) if length else b""
-        payload = self.path + " " + body.decode("utf-8", "ignore")
-        r = guard.check_request(self.client_address[0], self.path.split("?")[0], payload)
-        if r["blocked"]:
-            self.send_response(403); self.end_headers()
-            self.wfile.write(f"Blocked by AOUN Shield: {r['reason']}".encode()); return
-        req = urllib.request.Request(BACKEND + self.path, data=body or None, method=self.command)
+        verdict = guard.check_request(ip, self.path, body.decode("utf-8", "ignore"))
+        if verdict["blocked"]:
+            campaign.record(ip, self.path, 403, self.headers.get("User-Agent", ""))
+            return self._reply(403, f"Blocked: {verdict['reason']}".encode())
+        headers = {k: v for k, v in self.headers.items()
+                   if k.lower() not in ("host", "content-length", "connection")}
+        req = Request(BACKEND + self.path, data=body or None,
+                      headers=headers, method=self.command)
         try:
-            with urllib.request.urlopen(req) as resp:  # nosec B310 - fixed localhost backend
-                data = resp.read()
-                self.send_response(resp.status); self.end_headers(); self.wfile.write(data)
-        except urllib.error.URLError as e:
-            self.send_response(502); self.end_headers(); self.wfile.write(str(e).encode())
-    do_GET = do_POST = _handle
-    def log_message(self, *a): pass
+            with urlopen(req, timeout=10) as r:
+                status, payload = r.status, r.read()
+        except HTTPError as e:
+            status, payload = e.code, e.read()
+        except URLError:
+            status, payload = 502, b"Bad Gateway"
+        c = campaign.record(ip, self.path, status, self.headers.get("User-Agent", ""))
+        if c["blocked"]:
+            print(f"[campaign:{MODE}] {ip} score={c['score']} {c['reason']}", flush=True)
+            if MODE == "enforce":
+                return self._reply(403, f"Blocked: campaign {c['reason']}".encode())
+        self._reply(status, payload)
+
+    def _reply(self, status, payload):
+        self.send_response(status)
+        self.send_header("Content-Length", str(len(payload)))
+        self.end_headers()
+        self.wfile.write(payload)
+
+    do_GET = do_POST = do_PUT = do_DELETE = do_PATCH = _handle
+    def log_message(self, *a):
+        pass
+
 if __name__ == "__main__":
-    print("AOUN Shield proxy on :8080 -> backend :8001")
-    ThreadingHTTPServer((os.environ.get("HOST", "127.0.0.1"), 8080), Proxy).serve_forever()
+    port = int(os.environ.get("PORT", "8080"))
+    print(f"AOUN proxy on :{port} -> {BACKEND} (campaign={MODE})", flush=True)
+    ThreadingHTTPServer(("0.0.0.0", port), Proxy).serve_forever()
