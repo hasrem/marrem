@@ -3,7 +3,7 @@
 2. Normalization [DONE]
 3. Stateful [DONE]
 4. API Protection [DONE]
-5. ML Anomaly: انحراف عن الطبيعي جنب الـrules
+5. ML Anomaly [DONE]
 6. Proxy: reverse proxy حقيقي
 7. CI/CD + SAST: GitHub Actions وSemgrep
 8. LLM Protection: prompt injection
