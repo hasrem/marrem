@@ -304,3 +304,10 @@ _REGEX_PATTERNS += [
     ("XSS", r"<\s*input[^>]{0,80}\bpattern\s*="),
     ("XSS", r"\b(javascript|vbscript|livescript|mocha)\s*:"),
 ]
+_REGEX_PATTERNS += [
+    ("LFI", r"/\.(?!well-known)[a-z][\w.-]*/"),
+    ("LFI", r"(^|[/=&])\.(env|git|ssh|aws|docker|claude|codex|cursor|vscode)\b"),
+    ("LFI", r"\b(id_rsa|id_ed25519|authorized_keys|known_hosts)\b"),
+    ("LFI", r"\bnode_modules/"),
+    ("LFI", r"/@fs/"),
+]
