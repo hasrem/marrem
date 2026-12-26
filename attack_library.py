@@ -278,3 +278,13 @@ _REGEX_PATTERNS += [
     ("SQLI", r"\blike\s+.{1,40}\bescape\b"),
     ("SQLI", r"['\"]\s*(#|;\s*--|\s--\s)"),
 ]
+_REGEX_PATTERNS += [
+    ("RCE", r":\(\)\s*\{"),
+    ("RCE", r";\s*(top|set|env|id|whoami|uname|ls|cat|pwd|ps|netstat|ifconfig|ipconfig)\b"),
+    ("RCE", r"/(bin|sbin|usr/bin|usr/sbin)/[\w.\-]{1,30}"),
+    ("RCE", r"\$\{path[#%:]"),
+    ("RCE", r"\bif\s+/i\s+(not\s+)?\w"),
+    ("RCE", r"\bnc\s+[\d.]{7,15}\s+\d{1,5}\s+-e\b"),
+    ("RCE", r"\bwatch\s+(-n|--interval)"),
+    ("RCE", r";\s*\w{1,10}\$[a-z]\w{0,10}\b"),
+]
