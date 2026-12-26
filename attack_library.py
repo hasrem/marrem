@@ -288,3 +288,10 @@ _REGEX_PATTERNS += [
     ("RCE", r"\bwatch\s+(-n|--interval)"),
     ("RCE", r";\s*\w{1,10}\$[a-z]\w{0,10}\b"),
 ]
+_REGEX_PATTERNS += [
+    ("PHP", r"\$_(server|cookie|get|post|request|files|env|session|globals)\b"),
+    ("PHP", r"<\?\s+(php\b|echo\b|=)"),
+    ("PHP", r"<\?php\s"),
+    ("PHP", r"\b(mbstring\.[\w.]+|opcache\.[\w.]+|unserialize_max_depth|memory_limit|allow_url_\w+|disable_functions|open_basedir|auto_prepend_file|auto_append_file|error_reporting|display_errors|php_value|php_admin_value)\s*="),
+    ("PHP", r"\$\{['\"]\w+['\"]\}"),
+]
