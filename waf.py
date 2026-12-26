@@ -1,4 +1,4 @@
-import re
+import re, html, base64, unicodedata
 import logging
 from logging.handlers import RotatingFileHandler
 _h = RotatingFileHandler("waf.log", maxBytes=1000000, backupCount=3)
@@ -320,7 +320,12 @@ class WAFGuard:
     def _normalize(self, payload):
         text = payload
         text = text.translate({0xff0f: "/", 0xff3c: chr(92), 0x29f5: "/", 0x2044: "/", 0x2215: "/"})
+        text = unicodedata.normalize("NFKC", text)
+        text = re.sub(r"[\u200b-\u200f\ufeff]", "", text)
         for _ in range(5):
+            text = html.unescape(text)
+            text = re.sub(r"\\u([0-9a-fA-F]{4})", lambda m: chr(int(m.group(1), 16)), text)
+            text = re.sub(r"\\x([0-9a-fA-F]{2})", lambda m: chr(int(m.group(1), 16)), text)
             decoded = unquote(text)
             if decoded == text:
                 break
@@ -328,7 +333,13 @@ class WAFGuard:
         text = text.replace(chr(0), '')
         spaced = re.sub(r"/\*.*?\*/", " ", text, flags=re.S)
         joined = re.sub(r"/\*.*?\*/", "", text, flags=re.S)
-        return (spaced + chr(1) + joined).lower()
+        extra = ""
+        for tok in re.findall(r"[A-Za-z0-9+/=]{16,}", text):
+            try:
+                dec = base64.b64decode(tok + "=" * (-len(tok) % 4), validate=False).decode("utf-8", "ignore")
+                if dec.isprintable(): extra += chr(1) + dec
+            except Exception: pass
+        return (spaced + chr(1) + joined + extra).lower()
 
     def _log(self, cat, payload):
         logging.info("%s len=%d sample=%r", cat, len(payload), payload[:100])
