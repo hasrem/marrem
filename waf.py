@@ -297,6 +297,16 @@ class WAFGuard:
             r"days=\d{4,}",
             r"referrer=self",
         ]
+
+        self.patterns["Cloud"] = [
+            r"100\.100\.100\.200",
+            r"kubernetes\.default\.svc",
+            r"docker\.sock",
+            r"s3\.amazonaws\.com/.*list-type",
+            r"blob\.core\.windows\.net/.*sig=",
+            r"169\.254\.170\.2",
+            r"aws_secret_access_key",
+        ]
         self.compiled = {cat: [re.compile(p) for p in pats] for cat, pats in self.patterns.items()}
 
     def _normalize(self, payload):
