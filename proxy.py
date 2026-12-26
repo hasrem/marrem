@@ -24,7 +24,7 @@ class Proxy(BaseHTTPRequestHandler):
         req = Request(BACKEND + self.path, data=body or None,
                       headers=headers, method=self.command)
         try:
-            with urlopen(req, timeout=10) as r:
+            with urlopen(req, timeout=10) as r:  # nosec B310 - backend URL is operator-configured
                 status, payload = r.status, r.read()
         except HTTPError as e:
             status, payload = e.code, e.read()
@@ -50,4 +50,4 @@ class Proxy(BaseHTTPRequestHandler):
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", "8080"))
     print(f"AOUN proxy on :{port} -> {BACKEND} (campaign={MODE})", flush=True)
-    ThreadingHTTPServer(("0.0.0.0", port), Proxy).serve_forever()
+    ThreadingHTTPServer(("0.0.0.0", port), Proxy)  # nosec B104 - reverse proxy must listen externally.serve_forever()
