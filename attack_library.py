@@ -240,3 +240,8 @@ _REGEX_PATTERNS += [
     ("LFI", r"(wp-content|uploads?)/[\w./\-]{1,80}\.(log|sql|bak|php\d?)\b"),
     ("LFI", r"/[\w\-]{1,40}\.log\b"),
 ]
+_REGEX_PATTERNS += [
+    ("RFI", r"(?:[?&#\s\"']|^)(?!(url|redirect|next|return|callback|continue|dest|destination|target|goto|link|ref|referer|image|img|avatar)=)[\w.\-\[\]]{1,40}=(https?|ftps?|jar|gopher|dict|ldap|tftp)[:?]"),
+    ("RFI", r"[\w.\-]{1,30}=[\"']?https?://[^\s\"'&]{1,100}\.(php\d?|phtml|jsp|asp|aspx|txt|sh)\b"),
+    ("RFI", r"[\w.\-]{1,30}=(jar:file:|file:/)"),
+]
