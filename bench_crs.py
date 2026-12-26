@@ -42,5 +42,6 @@ ctp,cfn,cfp,ctn = core
 print(f"CORE  atk={ctp+cfn} caught={ctp} ({ctp/(ctp+cfn)*100:.1f}%)  benign={cfp+ctn} fp={cfp} ({cfp/(cfp+ctn)*100:.1f}%)")
 print(f"\nTOTAL atk={tp+fn} caught={tp} ({tp/(tp+fn)*100:.1f}%)  benign={fp+tn} fp={fp} ({fp/(fp+tn)*100:.1f}%)")
 print("\nfirst misses:")
+open("misses.txt","w").write("\n".join(str(m) for m in misses))
 for m in misses[:15]:
     print(m)

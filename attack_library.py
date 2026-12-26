@@ -195,3 +195,8 @@ _REGEX_PATTERNS += [
  ("SQL Injection",r"/\*!\d*\s*(union|select|insert|update|delete|drop)\b"),
  ("SSRF",r"https?://0x7f(?:\.[0-9a-fx]+){1,3}\b"),
 ]
+_REGEX_PATTERNS += [
+    ("XSS", r"\bon(?!line\b|ce\b|ly\b)[a-z]{3,20}\s*="),
+    ("RCE", r"(?<![-\w])(invoke|remove|get|set|new|start|stop|out|import|export|add|clear|copy|move|rename|test|write|read|enable|disable)-(item|expression|command|webrequest|restmethod|process|service|content|file|object|module|path|property|childitem|location|host|output|error|warning|verbose|debug|information|progress|transcript|session|pssession|credential|acl|executionpolicy|variable|alias|function|drive|provider|eventlog|hotfix|computerinfo|netadapter|firewallrule|scheduledtask|registrykey|certificate|random|date|history|job|member|unique|sort|group|measure|select|where|foreach|format|convertto|convertfrom|compare|tee|wait|receive|send|connect|disconnect|enter|exit|push|pop|join|split|resolve|search|show|hide|lock|unlock|mount|dismount|install|uninstall|update|repair|backup|restore|compress|expand|publish|register|unregister|grant|revoke|protect|unprotect|initialize|invoke)\b"),
+    ("RCE", r"[;&|]\s*(iwr|irm|iex|iwmi|gwmi|gci|gc|ls|dir|findstr|attrib|icacls|whoami|hostname|ipconfig|systeminfo|tasklist|netstat|quser|reg|sc|schtasks|wmic|powershell|pwsh|cmd|rundll32|regsvr32|mshta|certutil|bitsadmin|forfiles|pcalua|mofcomp|installutil|msbuild|wscript|cscript)\b"),
+]
