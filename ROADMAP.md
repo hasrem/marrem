@@ -1,5 +1,5 @@
 # Roadmap - لا نحيد عنه
-1. Risk Scoring: اوزان ودرجة خطورة بدل block فوري
+1. Risk Scoring [DONE]
 2. Normalization: فك ترميز متكرر قبل الفحص
 3. Stateful: rate limiting وتتبع تسلسل الطلبات
 4. API Protection: فحص ضد schema

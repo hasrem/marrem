@@ -346,12 +346,18 @@ class WAFGuard:
             self._log("Encoding", payload)
             return {"blocked": True, "category": "Encoding", "payload": payload}
         low = self._normalize(payload)
+        weights = {"RCE": 90, "SQLi": 80, "XSS": 70, "SSRF": 80, "LFI": 70}
+        matches, score = [], 0
         for cat, pats in self.compiled.items():
-            for p in pats:
-                if p.search(low):
-                    self._log(cat, payload)
-                    return {"blocked": True, "category": cat, "payload": payload}
-        return {"blocked": False, "category": "clean", "payload": payload}
+            for pat in pats:
+                if pat.search(low):
+                    matches.append(cat)
+                    score += weights.get(cat, 50)
+                    break
+        if score >= 50:
+            self._log(matches[0], payload)
+            return {"blocked": True, "category": matches[0], "score": score, "action": "block", "matches": matches, "payload": payload}
+        return {"blocked": False, "category": "clean", "score": score, "action": "log" if score >= 25 else "allow", "matches": matches, "payload": payload}
 if __name__ == "__main__":
     w = WAFGuard()
     print(w.check("' OR 1=1 --"))
