@@ -65,6 +65,15 @@ def normalize(text):
     d=_ud.normalize('NFKC',d)
     d=''.join(c for c in d if c not in '\u200b\u200c\u200d\ufeff')
     text = d
+    import base64 as _b64
+    for _tok in re.findall(r'[A-Za-z0-9+/=_\-]{16,}', text):
+        try:
+            _raw = _b64.b64decode(_tok + '=' * (-len(_tok) % 4), validate=False)
+            _dec = _raw.decode('utf-8', 'ignore')
+            if len(_dec) >= 8 and sum(c.isprintable() for c in _dec) / max(len(_dec),1) > 0.9:
+                text += ' ' + _dec
+        except Exception:
+            pass
     text = text.lower().replace('/**/', ' ')
     return re.sub(r'\s+', ' ', text)
 
@@ -249,4 +258,9 @@ _REGEX_PATTERNS += [
     ("GENERIC", r"%(00|0[0-8bcef]|1[0-9a-f]|7f|f[5-9a-f]|ff)"),
     ("GENERIC", r"(file)?name=\"[^\"]{0,60}[;\\&][^\"]{0,60}\""),
     ("GENERIC", r"content-disposition:[^\n]{0,120}filename=[^\s;\"]{0,60}[;\\]"),
+]
+_REGEX_PATTERNS += [
+    ("JAVA", r"\b(java\.lang|javax\.|processbuilder|runtime\.getruntime|scriptengine|classloader|forname|getclass\(\)|newinstance|defineclass|ognl|mvel|spel|jndi:|ldap://|rmi://|dns://)"),
+    ("JAVA", r"\$\{jndi:"),
+    ("JAVA", r"\b(instantiat\w+|whileclosure|groovy|freemarker|velocity|thymeleaf)\b"),
 ]
