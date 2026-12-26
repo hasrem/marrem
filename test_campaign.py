@@ -20,3 +20,7 @@ def test_old_events_expire():
     g.record("9.9.9.9", "/admin", 404, "curl", now=1010)
     r = g.record("9.9.9.9", "/", 200, "Mozilla", now=2000)
     assert not r["blocked"]
+
+if __name__ == "__main__":
+    test_slow_scan_detected(); test_normal_user_passes(); test_old_events_expire()
+    print("campaign 3/3 PASS")

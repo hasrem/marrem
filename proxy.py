@@ -15,7 +15,7 @@ class Proxy(BaseHTTPRequestHandler):
         ip = self.client_address[0]
         length = int(self.headers.get("Content-Length", 0))
         body = self.rfile.read(length) if length else b""
-        verdict = guard.check_request(ip, self.path, body.decode("utf-8", "ignore"))
+        verdict = guard.check_request(ip, self.path, self.path + " " + body.decode("utf-8", "ignore"))
         if verdict["blocked"]:
             campaign.record(ip, self.path, 403, self.headers.get("User-Agent", ""))
             return self._reply(403, f"Blocked: {verdict['reason']}".encode())
