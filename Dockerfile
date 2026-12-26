@@ -6,3 +6,5 @@ USER shield
 EXPOSE 8080
 HEALTHCHECK CMD python3 -c "import socket; socket.create_connection(('127.0.0.1',8080),2)"
 CMD ["python3", "proxy.py"]
+
+ENV HOST=0.0.0.0

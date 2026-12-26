@@ -1,4 +1,4 @@
-import urllib.request, urllib.error
+import os, urllib.request, urllib.error
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from stateful import StatefulGuard
 BACKEND = "http://127.0.0.1:8001"
@@ -23,4 +23,4 @@ class Proxy(BaseHTTPRequestHandler):
     def log_message(self, *a): pass
 if __name__ == "__main__":
     print("AOUN Shield proxy on :8080 -> backend :8001")
-    ThreadingHTTPServer(("127.0.0.1", 8080), Proxy).serve_forever()
+    ThreadingHTTPServer((os.environ.get("HOST", "127.0.0.1"), 8080), Proxy).serve_forever()
