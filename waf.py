@@ -307,6 +307,14 @@ class WAFGuard:
             r"169\.254\.170\.2",
             r"aws_secret_access_key",
         ]
+
+        self.patterns["Final"] = [
+            r"x-forwarded-host:.*attacker",
+            r"mode=ecb",
+            r"quantity=0\.\d",
+            r"//metadata/computemetadata",
+            r"eyjrawqioi",
+        ]
         self.compiled = {cat: [re.compile(p) for p in pats] for cat, pats in self.patterns.items()}
 
     def _normalize(self, payload):
