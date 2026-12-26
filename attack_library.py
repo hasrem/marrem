@@ -211,3 +211,13 @@ _REGEX_PATTERNS += [
 ]
 
 _REGEX_PATTERNS += [("SQLI", r"\b(left|right)\s*\(\s*['\"0-9@]")]
+_REGEX_PATTERNS += [
+    ("RCE", r"\$\{?\w*(shell|comspec|systemroot|windir)\}?"),
+    ("RCE", r"%(errorlevel|comspec|systemroot|windir|programfiles|appdata|userprofile|pathext|processor_\w+|number_of_processors|cmdcmdline|cmdextversion)%"),
+    ("RCE", r"\bif\s+(not\s+)?(exist|defined|errorlevel)\b"),
+    ("RCE", r"\bfor\s+/[flrd]\b"),
+    ("RCE", r"\b(sh|bash|zsh|dash|ksh|ash)\s+-c\b"),
+    ("RCE", r"\b(nohup|ansible-pull|ansible|irb|c99|c89|r57shell|wso2?)\b"),
+    ("RCE", r"[;&|]\s*cd\s+[/\\.\w]"),
+    ("RCE", r"\bcolumn\s+(/|etc|passwd)"),
+]
